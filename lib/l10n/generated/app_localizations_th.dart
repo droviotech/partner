@@ -36,6 +36,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get password => 'รหัสผ่าน';
 
   @override
+  String get privacyPolicy => 'นโยบายความเป็นส่วนตัว';
+
+  @override
+  String get privacyPolicyOpenFailed => 'เปิดนโยบายความเป็นส่วนตัวไม่ได้';
+
+  @override
   String get loginError => 'เข้าสู่ระบบไม่สำเร็จ';
 
   @override

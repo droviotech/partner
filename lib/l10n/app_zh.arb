@@ -9,6 +9,8 @@
   "logout": "退出登录",
   "username": "用户名",
   "password": "密码",
+  "privacyPolicy": "隐私政策",
+  "privacyPolicyOpenFailed": "无法打开隐私政策",
   "loginError": "登录失败",
   "sessionExpired": "会话已失效",
   "messageDetail": "消息详情",

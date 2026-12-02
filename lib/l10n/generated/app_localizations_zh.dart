@@ -36,6 +36,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get password => '密码';
 
   @override
+  String get privacyPolicy => '隐私政策';
+
+  @override
+  String get privacyPolicyOpenFailed => '无法打开隐私政策';
+
+  @override
   String get loginError => '登录失败';
 
   @override
@@ -80,6 +86,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get password => '密码';
+
+  @override
+  String get privacyPolicy => '隐私政策';
+
+  @override
+  String get privacyPolicyOpenFailed => '无法打开隐私政策';
 
   @override
   String get loginError => '登录失败';

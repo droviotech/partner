@@ -153,6 +153,18 @@ abstract class AppLocalizations {
   /// **'รหัสผ่าน'**
   String get password;
 
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In th, this message translates to:
+  /// **'นโยบายความเป็นส่วนตัว'**
+  String get privacyPolicy;
+
+  /// No description provided for @privacyPolicyOpenFailed.
+  ///
+  /// In th, this message translates to:
+  /// **'เปิดนโยบายความเป็นส่วนตัวไม่ได้'**
+  String get privacyPolicyOpenFailed;
+
   /// No description provided for @loginError.
   ///
   /// In th, this message translates to:

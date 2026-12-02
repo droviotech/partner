@@ -9,6 +9,8 @@
   "logout": "ออกจากระบบ",
   "username": "ชื่อผู้ใช้",
   "password": "รหัสผ่าน",
+  "privacyPolicy": "นโยบายความเป็นส่วนตัว",
+  "privacyPolicyOpenFailed": "เปิดนโยบายความเป็นส่วนตัวไม่ได้",
   "loginError": "เข้าสู่ระบบไม่สำเร็จ",
   "sessionExpired": "เซสชันหมดอายุ",
   "messageDetail": "รายละเอียดข้อความ",
