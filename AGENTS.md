@@ -17,6 +17,7 @@ Drovio 合作方端 Flutter App（Android + iOS）。合作方端使用独立账
 - 状态管理 Bloc（flutter_bloc）；路由 go_router；本地数据库 Drift + SQLite；网络层 Dio；依赖注入 get_it + injectable
 - API 模型由 swagger_dart_code_generator 生成到 `lib/contracts/generated/`；DTO 序列化用 freezed + json_serializable
 - 多语言 Flutter gen_l10n：泰文 `th`、中文 `zh-Hans`；默认跟随系统语言，无匹配回退泰文；请求头固定发送 `Accept-Language`
+- 桌面应用名称与 App 内文案分开维护：Android 使用 `res/values*/strings.xml` 的 `app_name`，iOS 使用 `InfoPlist.strings`；随系统或系统应用语言变化，不随 App 内手动切换
 - 推送 firebase_messaging：Android FCM / iOS APNs，由 `core/native` 的 `PushGateway` 统一封装，业务不直接依赖插件
 - 扫码 mobile_scanner：仅手机摄像头；PDA 硬件扫码键、键盘扫码枪为远期扩展点（`ScanGateway`）
 
