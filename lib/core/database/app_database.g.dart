@@ -438,6 +438,18 @@ class $CommandQueueEntriesTable extends CommandQueueEntries
       'PRIMARY KEY AUTOINCREMENT',
     ),
   );
+  static const VerificationMeta _scopeIdMeta = const VerificationMeta(
+    'scopeId',
+  );
+  @override
+  late final GeneratedColumn<int> scopeId = GeneratedColumn<int>(
+    'scope_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _commandIdMeta = const VerificationMeta(
     'commandId',
   );
@@ -526,6 +538,7 @@ class $CommandQueueEntriesTable extends CommandQueueEntries
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    scopeId,
     commandId,
     entityType,
     entityId,
@@ -549,6 +562,12 @@ class $CommandQueueEntriesTable extends CommandQueueEntries
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('scope_id')) {
+      context.handle(
+        _scopeIdMeta,
+        scopeId.isAcceptableOrUnknown(data['scope_id']!, _scopeIdMeta),
+      );
     }
     if (data.containsKey('command_id')) {
       context.handle(
@@ -628,6 +647,10 @@ class $CommandQueueEntriesTable extends CommandQueueEntries
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
+      scopeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}scope_id'],
+      )!,
       commandId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}command_id'],
@@ -672,6 +695,7 @@ class $CommandQueueEntriesTable extends CommandQueueEntries
 class CommandQueueEntry extends DataClass
     implements Insertable<CommandQueueEntry> {
   final int id;
+  final int scopeId;
   final String commandId;
   final String entityType;
   final int entityId;
@@ -682,6 +706,7 @@ class CommandQueueEntry extends DataClass
   final DateTime updatedAt;
   const CommandQueueEntry({
     required this.id,
+    required this.scopeId,
     required this.commandId,
     required this.entityType,
     required this.entityId,
@@ -695,6 +720,7 @@ class CommandQueueEntry extends DataClass
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
+    map['scope_id'] = Variable<int>(scopeId);
     map['command_id'] = Variable<String>(commandId);
     map['entity_type'] = Variable<String>(entityType);
     map['entity_id'] = Variable<int>(entityId);
@@ -711,6 +737,7 @@ class CommandQueueEntry extends DataClass
   CommandQueueEntriesCompanion toCompanion(bool nullToAbsent) {
     return CommandQueueEntriesCompanion(
       id: Value(id),
+      scopeId: Value(scopeId),
       commandId: Value(commandId),
       entityType: Value(entityType),
       entityId: Value(entityId),
@@ -731,6 +758,7 @@ class CommandQueueEntry extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CommandQueueEntry(
       id: serializer.fromJson<int>(json['id']),
+      scopeId: serializer.fromJson<int>(json['scopeId']),
       commandId: serializer.fromJson<String>(json['commandId']),
       entityType: serializer.fromJson<String>(json['entityType']),
       entityId: serializer.fromJson<int>(json['entityId']),
@@ -746,6 +774,7 @@ class CommandQueueEntry extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
+      'scopeId': serializer.toJson<int>(scopeId),
       'commandId': serializer.toJson<String>(commandId),
       'entityType': serializer.toJson<String>(entityType),
       'entityId': serializer.toJson<int>(entityId),
@@ -759,6 +788,7 @@ class CommandQueueEntry extends DataClass
 
   CommandQueueEntry copyWith({
     int? id,
+    int? scopeId,
     String? commandId,
     String? entityType,
     int? entityId,
@@ -769,6 +799,7 @@ class CommandQueueEntry extends DataClass
     DateTime? updatedAt,
   }) => CommandQueueEntry(
     id: id ?? this.id,
+    scopeId: scopeId ?? this.scopeId,
     commandId: commandId ?? this.commandId,
     entityType: entityType ?? this.entityType,
     entityId: entityId ?? this.entityId,
@@ -781,6 +812,7 @@ class CommandQueueEntry extends DataClass
   CommandQueueEntry copyWithCompanion(CommandQueueEntriesCompanion data) {
     return CommandQueueEntry(
       id: data.id.present ? data.id.value : this.id,
+      scopeId: data.scopeId.present ? data.scopeId.value : this.scopeId,
       commandId: data.commandId.present ? data.commandId.value : this.commandId,
       entityType: data.entityType.present
           ? data.entityType.value
@@ -800,6 +832,7 @@ class CommandQueueEntry extends DataClass
   String toString() {
     return (StringBuffer('CommandQueueEntry(')
           ..write('id: $id, ')
+          ..write('scopeId: $scopeId, ')
           ..write('commandId: $commandId, ')
           ..write('entityType: $entityType, ')
           ..write('entityId: $entityId, ')
@@ -815,6 +848,7 @@ class CommandQueueEntry extends DataClass
   @override
   int get hashCode => Object.hash(
     id,
+    scopeId,
     commandId,
     entityType,
     entityId,
@@ -829,6 +863,7 @@ class CommandQueueEntry extends DataClass
       identical(this, other) ||
       (other is CommandQueueEntry &&
           other.id == this.id &&
+          other.scopeId == this.scopeId &&
           other.commandId == this.commandId &&
           other.entityType == this.entityType &&
           other.entityId == this.entityId &&
@@ -841,6 +876,7 @@ class CommandQueueEntry extends DataClass
 
 class CommandQueueEntriesCompanion extends UpdateCompanion<CommandQueueEntry> {
   final Value<int> id;
+  final Value<int> scopeId;
   final Value<String> commandId;
   final Value<String> entityType;
   final Value<int> entityId;
@@ -851,6 +887,7 @@ class CommandQueueEntriesCompanion extends UpdateCompanion<CommandQueueEntry> {
   final Value<DateTime> updatedAt;
   const CommandQueueEntriesCompanion({
     this.id = const Value.absent(),
+    this.scopeId = const Value.absent(),
     this.commandId = const Value.absent(),
     this.entityType = const Value.absent(),
     this.entityId = const Value.absent(),
@@ -862,6 +899,7 @@ class CommandQueueEntriesCompanion extends UpdateCompanion<CommandQueueEntry> {
   });
   CommandQueueEntriesCompanion.insert({
     this.id = const Value.absent(),
+    this.scopeId = const Value.absent(),
     required String commandId,
     required String entityType,
     required int entityId,
@@ -879,6 +917,7 @@ class CommandQueueEntriesCompanion extends UpdateCompanion<CommandQueueEntry> {
        updatedAt = Value(updatedAt);
   static Insertable<CommandQueueEntry> custom({
     Expression<int>? id,
+    Expression<int>? scopeId,
     Expression<String>? commandId,
     Expression<String>? entityType,
     Expression<int>? entityId,
@@ -890,6 +929,7 @@ class CommandQueueEntriesCompanion extends UpdateCompanion<CommandQueueEntry> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (scopeId != null) 'scope_id': scopeId,
       if (commandId != null) 'command_id': commandId,
       if (entityType != null) 'entity_type': entityType,
       if (entityId != null) 'entity_id': entityId,
@@ -903,6 +943,7 @@ class CommandQueueEntriesCompanion extends UpdateCompanion<CommandQueueEntry> {
 
   CommandQueueEntriesCompanion copyWith({
     Value<int>? id,
+    Value<int>? scopeId,
     Value<String>? commandId,
     Value<String>? entityType,
     Value<int>? entityId,
@@ -914,6 +955,7 @@ class CommandQueueEntriesCompanion extends UpdateCompanion<CommandQueueEntry> {
   }) {
     return CommandQueueEntriesCompanion(
       id: id ?? this.id,
+      scopeId: scopeId ?? this.scopeId,
       commandId: commandId ?? this.commandId,
       entityType: entityType ?? this.entityType,
       entityId: entityId ?? this.entityId,
@@ -930,6 +972,9 @@ class CommandQueueEntriesCompanion extends UpdateCompanion<CommandQueueEntry> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<int>(id.value);
+    }
+    if (scopeId.present) {
+      map['scope_id'] = Variable<int>(scopeId.value);
     }
     if (commandId.present) {
       map['command_id'] = Variable<String>(commandId.value);
@@ -962,6 +1007,7 @@ class CommandQueueEntriesCompanion extends UpdateCompanion<CommandQueueEntry> {
   String toString() {
     return (StringBuffer('CommandQueueEntriesCompanion(')
           ..write('id: $id, ')
+          ..write('scopeId: $scopeId, ')
           ..write('commandId: $commandId, ')
           ..write('entityType: $entityType, ')
           ..write('entityId: $entityId, ')
@@ -981,6 +1027,17 @@ class $ReadMessagesTable extends ReadMessages
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $ReadMessagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _scopeIdMeta = const VerificationMeta(
+    'scopeId',
+  );
+  @override
+  late final GeneratedColumn<int> scopeId = GeneratedColumn<int>(
+    'scope_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _messageIdMeta = const VerificationMeta(
     'messageId',
   );
@@ -990,7 +1047,7 @@ class $ReadMessagesTable extends ReadMessages
     aliasedName,
     false,
     type: DriftSqlType.int,
-    requiredDuringInsert: false,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _readAtMeta = const VerificationMeta('readAt');
   @override
@@ -1002,7 +1059,7 @@ class $ReadMessagesTable extends ReadMessages
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [messageId, readAt];
+  List<GeneratedColumn> get $columns => [scopeId, messageId, readAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1015,11 +1072,21 @@ class $ReadMessagesTable extends ReadMessages
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('scope_id')) {
+      context.handle(
+        _scopeIdMeta,
+        scopeId.isAcceptableOrUnknown(data['scope_id']!, _scopeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scopeIdMeta);
+    }
     if (data.containsKey('message_id')) {
       context.handle(
         _messageIdMeta,
         messageId.isAcceptableOrUnknown(data['message_id']!, _messageIdMeta),
       );
+    } else if (isInserting) {
+      context.missing(_messageIdMeta);
     }
     if (data.containsKey('read_at')) {
       context.handle(
@@ -1033,11 +1100,15 @@ class $ReadMessagesTable extends ReadMessages
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {messageId};
+  Set<GeneratedColumn> get $primaryKey => {scopeId, messageId};
   @override
   ReadMessage map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ReadMessage(
+      scopeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}scope_id'],
+      )!,
       messageId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}message_id'],
@@ -1056,12 +1127,18 @@ class $ReadMessagesTable extends ReadMessages
 }
 
 class ReadMessage extends DataClass implements Insertable<ReadMessage> {
+  final int scopeId;
   final int messageId;
   final DateTime readAt;
-  const ReadMessage({required this.messageId, required this.readAt});
+  const ReadMessage({
+    required this.scopeId,
+    required this.messageId,
+    required this.readAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['scope_id'] = Variable<int>(scopeId);
     map['message_id'] = Variable<int>(messageId);
     map['read_at'] = Variable<DateTime>(readAt);
     return map;
@@ -1069,6 +1146,7 @@ class ReadMessage extends DataClass implements Insertable<ReadMessage> {
 
   ReadMessagesCompanion toCompanion(bool nullToAbsent) {
     return ReadMessagesCompanion(
+      scopeId: Value(scopeId),
       messageId: Value(messageId),
       readAt: Value(readAt),
     );
@@ -1080,6 +1158,7 @@ class ReadMessage extends DataClass implements Insertable<ReadMessage> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ReadMessage(
+      scopeId: serializer.fromJson<int>(json['scopeId']),
       messageId: serializer.fromJson<int>(json['messageId']),
       readAt: serializer.fromJson<DateTime>(json['readAt']),
     );
@@ -1088,17 +1167,21 @@ class ReadMessage extends DataClass implements Insertable<ReadMessage> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'scopeId': serializer.toJson<int>(scopeId),
       'messageId': serializer.toJson<int>(messageId),
       'readAt': serializer.toJson<DateTime>(readAt),
     };
   }
 
-  ReadMessage copyWith({int? messageId, DateTime? readAt}) => ReadMessage(
-    messageId: messageId ?? this.messageId,
-    readAt: readAt ?? this.readAt,
-  );
+  ReadMessage copyWith({int? scopeId, int? messageId, DateTime? readAt}) =>
+      ReadMessage(
+        scopeId: scopeId ?? this.scopeId,
+        messageId: messageId ?? this.messageId,
+        readAt: readAt ?? this.readAt,
+      );
   ReadMessage copyWithCompanion(ReadMessagesCompanion data) {
     return ReadMessage(
+      scopeId: data.scopeId.present ? data.scopeId.value : this.scopeId,
       messageId: data.messageId.present ? data.messageId.value : this.messageId,
       readAt: data.readAt.present ? data.readAt.value : this.readAt,
     );
@@ -1107,6 +1190,7 @@ class ReadMessage extends DataClass implements Insertable<ReadMessage> {
   @override
   String toString() {
     return (StringBuffer('ReadMessage(')
+          ..write('scopeId: $scopeId, ')
           ..write('messageId: $messageId, ')
           ..write('readAt: $readAt')
           ..write(')'))
@@ -1114,54 +1198,77 @@ class ReadMessage extends DataClass implements Insertable<ReadMessage> {
   }
 
   @override
-  int get hashCode => Object.hash(messageId, readAt);
+  int get hashCode => Object.hash(scopeId, messageId, readAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ReadMessage &&
+          other.scopeId == this.scopeId &&
           other.messageId == this.messageId &&
           other.readAt == this.readAt);
 }
 
 class ReadMessagesCompanion extends UpdateCompanion<ReadMessage> {
+  final Value<int> scopeId;
   final Value<int> messageId;
   final Value<DateTime> readAt;
+  final Value<int> rowid;
   const ReadMessagesCompanion({
+    this.scopeId = const Value.absent(),
     this.messageId = const Value.absent(),
     this.readAt = const Value.absent(),
+    this.rowid = const Value.absent(),
   });
   ReadMessagesCompanion.insert({
-    this.messageId = const Value.absent(),
+    required int scopeId,
+    required int messageId,
     required DateTime readAt,
-  }) : readAt = Value(readAt);
+    this.rowid = const Value.absent(),
+  }) : scopeId = Value(scopeId),
+       messageId = Value(messageId),
+       readAt = Value(readAt);
   static Insertable<ReadMessage> custom({
+    Expression<int>? scopeId,
     Expression<int>? messageId,
     Expression<DateTime>? readAt,
+    Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (scopeId != null) 'scope_id': scopeId,
       if (messageId != null) 'message_id': messageId,
       if (readAt != null) 'read_at': readAt,
+      if (rowid != null) 'rowid': rowid,
     });
   }
 
   ReadMessagesCompanion copyWith({
+    Value<int>? scopeId,
     Value<int>? messageId,
     Value<DateTime>? readAt,
+    Value<int>? rowid,
   }) {
     return ReadMessagesCompanion(
+      scopeId: scopeId ?? this.scopeId,
       messageId: messageId ?? this.messageId,
       readAt: readAt ?? this.readAt,
+      rowid: rowid ?? this.rowid,
     );
   }
 
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (scopeId.present) {
+      map['scope_id'] = Variable<int>(scopeId.value);
+    }
     if (messageId.present) {
       map['message_id'] = Variable<int>(messageId.value);
     }
     if (readAt.present) {
       map['read_at'] = Variable<DateTime>(readAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
     }
     return map;
   }
@@ -1169,8 +1276,10 @@ class ReadMessagesCompanion extends UpdateCompanion<ReadMessage> {
   @override
   String toString() {
     return (StringBuffer('ReadMessagesCompanion(')
+          ..write('scopeId: $scopeId, ')
           ..write('messageId: $messageId, ')
-          ..write('readAt: $readAt')
+          ..write('readAt: $readAt, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -1480,6 +1589,7 @@ typedef $$PreferencesTableProcessedTableManager =
 typedef $$CommandQueueEntriesTableCreateCompanionBuilder =
     CommandQueueEntriesCompanion Function({
       Value<int> id,
+      Value<int> scopeId,
       required String commandId,
       required String entityType,
       required int entityId,
@@ -1492,6 +1602,7 @@ typedef $$CommandQueueEntriesTableCreateCompanionBuilder =
 typedef $$CommandQueueEntriesTableUpdateCompanionBuilder =
     CommandQueueEntriesCompanion Function({
       Value<int> id,
+      Value<int> scopeId,
       Value<String> commandId,
       Value<String> entityType,
       Value<int> entityId,
@@ -1513,6 +1624,11 @@ class $$CommandQueueEntriesTableFilterComposer
   });
   ColumnFilters<int> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get scopeId => $composableBuilder(
+    column: $table.scopeId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1571,6 +1687,11 @@ class $$CommandQueueEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get scopeId => $composableBuilder(
+    column: $table.scopeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get commandId => $composableBuilder(
     column: $table.commandId,
     builder: (column) => ColumnOrderings(column),
@@ -1623,6 +1744,9 @@ class $$CommandQueueEntriesTableAnnotationComposer
   });
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get scopeId =>
+      $composableBuilder(column: $table.scopeId, builder: (column) => column);
 
   GeneratedColumn<String> get commandId =>
       $composableBuilder(column: $table.commandId, builder: (column) => column);
@@ -1697,6 +1821,7 @@ class $$CommandQueueEntriesTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<int> scopeId = const Value.absent(),
                 Value<String> commandId = const Value.absent(),
                 Value<String> entityType = const Value.absent(),
                 Value<int> entityId = const Value.absent(),
@@ -1707,6 +1832,7 @@ class $$CommandQueueEntriesTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => CommandQueueEntriesCompanion(
                 id: id,
+                scopeId: scopeId,
                 commandId: commandId,
                 entityType: entityType,
                 entityId: entityId,
@@ -1719,6 +1845,7 @@ class $$CommandQueueEntriesTableTableManager
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<int> scopeId = const Value.absent(),
                 required String commandId,
                 required String entityType,
                 required int entityId,
@@ -1729,6 +1856,7 @@ class $$CommandQueueEntriesTableTableManager
                 required DateTime updatedAt,
               }) => CommandQueueEntriesCompanion.insert(
                 id: id,
+                scopeId: scopeId,
                 commandId: commandId,
                 entityType: entityType,
                 entityId: entityId,
@@ -1769,13 +1897,17 @@ typedef $$CommandQueueEntriesTableProcessedTableManager =
     >;
 typedef $$ReadMessagesTableCreateCompanionBuilder =
     ReadMessagesCompanion Function({
-      Value<int> messageId,
+      required int scopeId,
+      required int messageId,
       required DateTime readAt,
+      Value<int> rowid,
     });
 typedef $$ReadMessagesTableUpdateCompanionBuilder =
     ReadMessagesCompanion Function({
+      Value<int> scopeId,
       Value<int> messageId,
       Value<DateTime> readAt,
+      Value<int> rowid,
     });
 
 class $$ReadMessagesTableFilterComposer
@@ -1787,6 +1919,11 @@ class $$ReadMessagesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get scopeId => $composableBuilder(
+    column: $table.scopeId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get messageId => $composableBuilder(
     column: $table.messageId,
     builder: (column) => ColumnFilters(column),
@@ -1807,6 +1944,11 @@ class $$ReadMessagesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get scopeId => $composableBuilder(
+    column: $table.scopeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get messageId => $composableBuilder(
     column: $table.messageId,
     builder: (column) => ColumnOrderings(column),
@@ -1827,6 +1969,9 @@ class $$ReadMessagesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get scopeId =>
+      $composableBuilder(column: $table.scopeId, builder: (column) => column);
+
   GeneratedColumn<int> get messageId =>
       $composableBuilder(column: $table.messageId, builder: (column) => column);
 
@@ -1865,16 +2010,27 @@ class $$ReadMessagesTableTableManager
               $$ReadMessagesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<int> scopeId = const Value.absent(),
                 Value<int> messageId = const Value.absent(),
                 Value<DateTime> readAt = const Value.absent(),
-              }) => ReadMessagesCompanion(messageId: messageId, readAt: readAt),
-          createCompanionCallback:
-              ({
-                Value<int> messageId = const Value.absent(),
-                required DateTime readAt,
-              }) => ReadMessagesCompanion.insert(
+                Value<int> rowid = const Value.absent(),
+              }) => ReadMessagesCompanion(
+                scopeId: scopeId,
                 messageId: messageId,
                 readAt: readAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int scopeId,
+                required int messageId,
+                required DateTime readAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ReadMessagesCompanion.insert(
+                scopeId: scopeId,
+                messageId: messageId,
+                readAt: readAt,
+                rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

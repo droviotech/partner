@@ -12,6 +12,8 @@ Drovio 合作方端 App（Android + iOS），基于 Flutter 开发。合作方�
 | 运维端 | 内部运维 | `/ops/` | 工单、设备操作、安装检测、巡检 | 弱离线 |
 | 合作方端（本项目） | 外部合作方 | `/partner/` | 经营、分润、提现、支付、IC 卡 | 在线为主 |
 
+合作方端已实现 H01～H18：账号密码登录、首页、设备/取水订单、分润账单与提现、收款账户、报修、消息推送、IC 卡查询充值、修改密码。底栏固定为「首页 / 设备 / 消息 / 我的」，仅四个一级页面展示；一个登录账号对应一个身份，App 内不提供身份切换。页面与实现说明见 [docs/architecture.md](docs/architecture.md) 第 16 节。
+
 仓库策略：一项目一仓库，不做内部包管理、不设模板仓库；本项目从仓管端（warehouse）复制基础架构后继续开发，现已并入 Flock 聚合工作区统一维护。
 
 ## 技术栈
@@ -47,7 +49,6 @@ partner/
   integration_test/     真机/模拟器集成测试
   tools/
     openapi/            OpenAPI 下载、过滤、生成脚本
-    version.sh          从 pubspec.yaml 读取版本号
   docs/                 架构与构建文档
 ```
 
@@ -78,9 +79,8 @@ cp android/keystore.properties.example android/keystore.properties   # 签名配
 flutter pub get
 flutter run --dart-define-from-file=.env.local          # 连接设备/模拟器运行
 flutter build apk --debug                               # debug APK
-source <(bash tools/version.sh)                         # 读取版本号
-flutter build apk --release --build-name "$VERSION" --build-number "$BUILD_NUMBER"   # Android release
-flutter build ipa --release --build-name "$IOS_VERSION" --build-number "$BUILD_NUMBER"  # iOS（Mac 本地）
+flutter build apk --release                             # Android release，版本号取 pubspec.yaml
+flutter build ipa --release                             # iOS（Mac 本地），版本号同样取 pubspec.yaml
 flutter test                                            # 单元 + Widget 测试
 flutter test integration_test/app_launch_test.dart -d <device>   # 集成测试
 ```
@@ -89,7 +89,7 @@ flutter test integration_test/app_launch_test.dart -d <device>   # 集成测试
 
 ### 版本号
 
-唯一来源为 `pubspec.yaml` 的 `version` 字段（格式 `YYYY.MM.DD+构建号`，如 `2026.11.19+15`）。Android 的 versionName/versionCode 与 iOS 的 CFBundleShortVersionString/CFBundleVersion 均取自该字段，两端保持一致；发版前只修改 pubspec，不要另传其他构建参数。
+唯一来源为 `pubspec.yaml` 的 `version` 字段，语义化版本（格式 `主.次.修订+构建号`，如 `1.0.0+1`）。发版时修订号 +1，完整小需求或新能力进次版本号，不兼容改动进主版本号；构建号每次发版 +1，不复用也不回退。Android 的 versionName/versionCode 与 iOS 的 CFBundleShortVersionString/CFBundleVersion 均取自该字段，两端保持一致；发版前只修改 pubspec，不要另传其他构建参数。
 
 ### 签名
 

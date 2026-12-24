@@ -9,6 +9,7 @@ class CommandQueueDao {
   final AppDatabase _db;
 
   Future<CommandQueueEntry> enqueue({
+    int scopeId = 0,
     required String commandId,
     required String entityType,
     required int entityId,
@@ -19,6 +20,7 @@ class CommandQueueDao {
         .into(_db.commandQueueEntries)
         .insertReturning(
           CommandQueueEntriesCompanion.insert(
+            scopeId: Value(scopeId),
             commandId: commandId,
             entityType: entityType,
             entityId: entityId,

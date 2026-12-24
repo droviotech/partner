@@ -11,18 +11,25 @@ class PartnerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final router = getIt<AppRouter>().router;
-    return MaterialApp.router(
+    final localeProvider = getIt<LocaleProvider>();
+    final listenable = localeProvider.listenable;
+    Widget buildApp() => MaterialApp.router(
       title: 'Partner',
       debugShowCheckedModeBanner: false,
       routerConfig: router,
       theme: getIt<AppTheme>().light,
       darkTheme: getIt<AppTheme>().dark,
-      locale: getIt<LocaleProvider>().currentLocale,
+      locale: localeProvider.currentLocale,
       supportedLocales: const [
         Locale('th'),
         Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
       ],
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+    );
+    if (listenable == null) return buildApp();
+    return ListenableBuilder(
+      listenable: listenable,
+      builder: (context, _) => buildApp(),
     );
   }
 }

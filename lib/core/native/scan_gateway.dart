@@ -11,8 +11,7 @@ abstract class ScanGateway {
 
 @LazySingleton(as: ScanGateway)
 class MobileScanGateway implements ScanGateway {
-  MobileScanGateway({MobileScannerController? controller})
-    : _controller = controller ?? MobileScannerController();
+  MobileScanGateway() : _controller = MobileScannerController();
 
   final MobileScannerController _controller;
   final _barcodes = StreamController<Barcode>.broadcast();

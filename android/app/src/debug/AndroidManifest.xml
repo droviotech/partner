@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- 本地联调通过 http://127.0.0.1:18080（adb reverse）或局域网地址访问 egret -->
+    <application android:usesCleartextTraffic="true" />
 </manifest>

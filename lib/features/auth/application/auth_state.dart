@@ -6,12 +6,14 @@ class AuthState {
   const AuthState({this.status = AuthStatus.unknown, this.profile, this.error});
 
   final AuthStatus status;
-  final OperatorProfileDto? profile;
+  final PartnerProfileDto? profile;
+
+  /// 错误码：session_expired 或后端业务码（如 PARTNER_INVALID_CREDENTIALS）
   final String? error;
 
   AuthState copyWith({
     AuthStatus? status,
-    OperatorProfileDto? profile,
+    PartnerProfileDto? profile,
     String? error,
   }) {
     return AuthState(

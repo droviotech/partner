@@ -7,17 +7,17 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
   });
 
-  test('读写与清理 token/operator', () async {
+  test('读写与清理 token/subject', () async {
     final store = SecureSessionStore(storage: const FlutterSecureStorage());
     expect(await store.readToken(), isNull);
 
     await store.writeToken('tok-1');
-    await store.writeOperatorId('op-7');
+    await store.writeSubjectId(7);
     expect(await store.readToken(), 'tok-1');
-    expect(await store.readOperatorId(), 'op-7');
+    expect(await store.readSubjectId(), 7);
 
     await store.clear();
     expect(await store.readToken(), isNull);
-    expect(await store.readOperatorId(), isNull);
+    expect(await store.readSubjectId(), isNull);
   });
 }

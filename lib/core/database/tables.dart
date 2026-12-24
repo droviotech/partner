@@ -18,6 +18,7 @@ class Preferences extends Table {
 
 class CommandQueueEntries extends Table {
   IntColumn get id => integer().autoIncrement()();
+  IntColumn get scopeId => integer().withDefault(const Constant(0))();
   TextColumn get commandId => text()();
   TextColumn get entityType => text()();
   IntColumn get entityId => integer()();
@@ -33,9 +34,10 @@ class CommandQueueEntries extends Table {
 }
 
 class ReadMessages extends Table {
+  IntColumn get scopeId => integer()();
   IntColumn get messageId => integer()();
   DateTimeColumn get readAt => dateTime()();
 
   @override
-  Set<Column> get primaryKey => {messageId};
+  Set<Column> get primaryKey => {scopeId, messageId};
 }

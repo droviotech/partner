@@ -1,6 +1,6 @@
 # Drovio 三端 Flutter 基础架构设计（初稿）
 
-- 状态：基础架构已落地（框架层 P0 完成，业务层 P1 待讨论）
+- 状态：基础架构已落地；合作方端 H01～H18 已按 `/partner/*` 正式契约实现（2026-12-23 更新）
 - 日期：2026-11-18
 - 范围：APP 基础架构 + 请求层；服务端业务仅作为接口契约边界
 - 首个落地项目：仓管端（warehouse）
@@ -198,7 +198,7 @@ AppShell
 
 仓管 Tab：首页 / 入库 / 出库 / 库存 / 我的。
 运维 Tab：首页 / 工单 / 消息 / 我的。
-合作方 Tab：首页 / 经营 / 消息 / 我的。
+合作方 Tab：首页 / 设备 / 消息 / 我的。
 
 二级页面不占 Tab：入库详情、出库确认、工单详情、设备操作、IC 卡充值等放入导航栈。
 
@@ -366,7 +366,7 @@ draft
 - `ScanGateway`：当前仅手机摄像头扫码；PDA 硬件扫码键、键盘扫码枪为远期扩展。
 - `MediaGateway`：相机、相册限制、压缩、水印。
 - `PrintGateway`：标签打印、蓝牙打印机。
-- `PaymentGateway`：支付创建、拉起、回调确认。
+- `PaymentGateway`：移动端原生支付组件抽象；当前实现为 `AirwallexPaymentGateway`（`airwallex_payment_flutter`），按后端 `payment_session` 打开渠道原生支付界面，无会话时业务层回退 `pay_url`。
 - `PushGateway`：Android FCM / iOS APNs 原生推送。
 
 ## 9. 安全与权限
@@ -415,16 +415,16 @@ lib/contracts/generated/
 swagger_dart_code_generator 以 build_only_models 模式输出模型到 lib/contracts/generated/，
 请求仍统一走 core/api 的 Dio ApiClient。
 
-### 10.2 构建与发布（参考 heron 项目）
+### 10.2 构建与发布
 
-构建与发布沿用 heron 的既有约定，Flutter 侧按对应方式实现：
+构建与发布约定：
 
-- 版本号格式 `YYYY.MM.DD-短哈希`，取提交日期与 7 位短哈希；构建号取提交数，日期按 Asia/Shanghai。
+- 版本号语义化：`pubspec.yaml` 的 `version` 为 `主.次.修订+构建号`（如 `1.0.0+1`），构建号即 Android versionCode 与 iOS CFBundleVersion，每次发版递增不复用；规则见 `docs/build.md`。
 - 环境配置通过本地文件覆盖，不入 Git；命令行参数优先级高于本地文件。
 - 签名材料只保存在本机，不进入仓库；存在签名材料时 debug 与 release 使用同一证书。
-- CI 使用 self-hosted Linux 运行器，`fetch-depth: 0`，先跑测试再构建；CI 无签名材料时仍可完成离线构建。
+- CI 使用 self-hosted Linux 运行器，先跑测试再构建；CI 无签名材料时仍可完成离线构建。
 - 构建产物不自动上传、不自动生成 Release 下载出口，测试包分发方式后续单独确认。
-- Flutter 对应实现：环境配置用 `--dart-define-from-file` 读取本地环境文件；签名与发布材料在平台工程目录中按 heron 同规则管理。
+- 环境配置用 `--dart-define-from-file` 读取本地环境文件；签名与发布材料在平台工程目录中管理。
 - 分发方式：仓管端、运维端使用普通安装包分发；合作方端走应用商店发布。
 - CI 运行测试并输出结果，但测试不设置覆盖率门槛，也不作为构建、发布或合并流程的阻塞条件。
 
@@ -550,7 +550,7 @@ features/inbound/
    - 已确定按项目前缀过滤生成，并保留引用到的共享 Schema。
 
 5. **构建与发布**
-   - 已确定参考 heron 项目：版本号、环境配置、签名、CI 约定见 10.2。
+   - 版本号、环境配置、签名、CI 约定见 10.2。
    - 三端同时支持 Android 与 iOS，已确定。
    - 仓管/运维普通安装包分发，合作方走应用商店，已确定。
 
@@ -582,3 +582,60 @@ features/inbound/
 1. 先完成框架层 P0：OpenAPI 契约、认证、代码生成范围、构建发布、测试策略。
 2. 业务层问题在框架冻结后再讨论。
 3. 每确认一项，本文档同步更新并记录到 `docs/adr/`。
+
+## 16. 合作方端落地记录（2026-12-21）
+
+### 16.1 账号与会话
+
+- 合作方使用账号 + 密码登录（`POST /partner/auth/login`，字段 `login_account`、`password`）；一个账号只对应一条合作方档案和一个身份，App 内不提供身份切换。
+- 未登录时只有品牌与登录入口；登录页字段为「账号」「密码」，错误按后端 code 映射中泰文（`PARTNER_INVALID_CREDENTIALS`、`PARTNER_DISABLED`）。
+- 启动时用 token 调 `/partner/auth/me` 恢复会话；401 统一清会话、清当前 `partnerId` 的 Drift 业务数据与内存缓存并跳登录页。
+- 登录成功后注册 FCM token（`/partner/devices/push-token`，携带 platform / locale），退出登录先注销设备 token；推送点击按 payload 深链进入 H03/H10/H05/H07。
+- 当前环境未接真实 Omise，`payment.payout.mock=true` 下走 mock 收款与打款流程。
+
+### 16.2 设计基线与通用能力
+
+- 从仓管端 `warehouse/lib/core/design`、`core/widgets`、`core/time` 同步设计令牌、通用组件与 `bangkok_time.dart`；排除 `app_scanned_asset_row.dart` 与资产分类色；删除旧 `core/design/widgets/primary_button.dart`，统一为 `AppPrimaryButton`。
+- 所有后端时间按 `Asia/Bangkok` 展示；金额统一整数萨当，展示用 `formatBaht`，水量展示用 `formatVolumeMl`。
+- `core/bloc/safe_cubit.dart` 为通用 Cubit 基类，页面销毁后在途请求返回不再写状态。
+- `core/widgets/app_timeline.dart` 提供通用纵向时间线，用于 H10 工单进度；已完成节点绿色、待完成节点灰色。
+
+### 16.3 页面与路由
+
+| 路由 | 页面 | 说明 |
+| --- | --- | --- |
+| `/` | H01/H02/H12/H08 四个底栏 Tab | `AppShell` 内用 `IndexedStack` 切换首页 / 设备 / 消息 / 我的，不额外注册一级 Tab 路由；首页顶部标题栏显示「首页」，展示今日收入与今日打水，快捷入口不含设备与发起报修；我的顶部为收款账户摘要卡片，菜单提供取水订单 / 分润订单 / 工单列表（仅机主）/ 提现记录 / IC 卡 / 充值记录 / 修改密码，不重复设置收款账户与公告入口，也不提供发起报修入口 |
+| `/devices/:id` | H03 设备详情 | 只读设备详情，展示当前水位与 TDS；仅当前机主展示本人报修与发起报修，设备详情是发起报修的唯一入口；不展示告警/人工工单 |
+| `/scan` | 设备扫码 | 从 H02 搜索框二维码按钮进入；识别二维码后返回设备编码并回填搜索 |
+| `/orders` | H04 取水订单 | 设备名称/编码搜索输入框 + 紧凑时间筛选入口（底部弹窗选择全部/今天/本周/本月/自定义），按名下设备与业务日范围筛选 |
+| `/profit`、`/profit/:billNo` | H05/H06 分润与账单 | 三卡来自 `/partner/finance/summary`；申请提现只消费后端 `withdrawal_eligibility` 与 `payout_readiness`；账单列表项首行为账单号与金额、末行为业务日，水量展示为「纯 xL / 矿 yL」；账单明细总水量同格式，分润总额按纯水/矿化水分润金额展示，取水订单明细首行为订单号、末行为取水时间 |
+| `/withdrawals`、`/withdrawals/:id` | H07 提现记录与详情 | 五态筛选、审批单号搜索；详情为独立二级页面，按提现信息 / 收款账户 / 进度卡片展示，进度使用 `AppTimeline` |
+| `/repair`、`/repair/:orderNo`、`/repair/create` | H09/H10/H11 工单 | 仅机主；H09 统一文案「工单列表」，不提供发起报修入口；H10 工单进度使用纵向 Timeline 风格；H11 由设备详情携带设备信息进入，只读展示设备名称与 SN，不提供设备选择，支持四类问题、现场照片仅支持拍摄且最多 5 张（单张 ≤5MB），提交成功后返回设备详情并刷新；待接收可取消 |
+| `/messages/:id` | H13 消息详情 | 四类消息的详情，按关联对象跳转 |
+| `/ic-card`、`/ic-card/checkout`、`/ic-card/result`、`/ic-card/recharges` | H14/H15/H16 IC 卡 | 9 位卡号查询、快捷金额回显、充值渠道由 `/partner/payment-methods` 下发、收银台进入即开始 5 分钟倒计时、确认后直接拉起 Airwallex Flutter 插件（无会话回退 `pay_url`）、返回自动轮询并在已支付/失败后跳结果页、归零取消待支付单并返回上一页、充值记录 |
+| `/payout-account` | H17 收款账户 | 按 `provider_requirements` 渲染并校验必填字段与条件字段，已有条件字段值由 `provider_extra` 回填；脱敏回显；税号三态；保存后回刷就绪度 |
+| `/change-password` | H18 修改密码 | 当前密码 / 新密码 / 确认新密码；新密码 8～64 位、两次一致且不能与当前密码相同；提交 `POST /partner/auth/password`，成功后服务端令全部旧会话失效，App 清本地登录态回登录页并提示「密码已修改，请重新登录」；不提供自助找回密码 |
+
+- 仅 H01、H02、H12、H08 四个一级 Tab 显示底栏（首页 / 设备 / 消息 / 我的），由 `AppShell` 内部的 `IndexedStack` 承载，底栏直接切换页面并保留各 Tab 状态、不经过路由，其余页面挂在外层路由不显示底栏；消息 Tab 带未读总数角标，首页与我的不重复设置设备或公告菜单入口。
+- 下拉选择（设备、收款方类型、收款银行等）统一使用 `AppPickerField` + `showAppFilterSheet` 底部弹窗；语言切换入口参考仓管端放在 H08「我的」页，切换后全局即时生效并持久化。
+- 消息详情有可跳转关联对象时，操作按钮按仓管端方式使用 `AppBottomActions` 固定在页面底部；系统公告不显示底部操作栏。
+
+### 16.4 写接口幂等与缓存隔离
+
+- 创建提现、创建充值单、创建/取消报修、保存收款账户都携带 `Idempotency-Key`：一次用户动作只生成一个 128 位随机键，网络超时/结果未知时复用，明确成功或业务失败后清除；请求内容改变时生成新键。
+- 本地 Drift 业务表统一以 `scope_id` 分区（当前为合作方档案 ID），`IdentityCacheStore` 提供按身份清理与全量清理；登录切换身份、退出、401、账号停用均清理旧身份缓存，不删除语言偏好。
+- 首页与设备列表在内存中按 `partnerId` 缓存最近响应（30 秒 TTL），下拉刷新强制重新请求；完整银行账号与税号不入本地缓存与日志。
+
+### 16.5 测试与验证
+
+- `flutter analyze --no-fatal-infos`：无 issue。
+- `flutter test`：124 个用例通过（认证/会话/缓存隔离、幂等重试、提现资格 blockers、收款保存、报修拍照与提交回退、工单时间线、IC 卡快捷金额回显、下发渠道与 Airwallex 插件支付会话、收银台倒计时与超时取消、支付返回自动轮询与结果页、IC 卡下单与同步、取水订单筛选与时间筛选、取水订单扫码回填与设备名称、分润订单时间筛选与提现提示、提现详情卡片与时间线、消息已读与底部操作栏、路由与底栏、菜单去重、设备扫码回填与列表布局、设备详情水位与 TDS、表单禁用状态、分页列表与懒加载、i18n、通用组件）。
+- 本地 egret（`http://127.0.0.1:18080`）真实接口实测：合作方登录、`/partner/home`、设备列表与详情、分润账单、财务摘要、提现记录、收款账户与银行字典、报修创建/列表/详情/取消、消息与充值记录均按契约返回；本地 demo 账号 `owner_demo` / `agent_demo` 密码已重置为 `partner123456`（仅本地开发库）。
+- Android 14 真机（CRT AN00）实测：登录、首页（快捷入口不含我的设备）、设备列表（无归属筛选与租赁标签、状态在右上角、售水量行内展示、搜索框二维码入口）、设备详情、分润与提现、消息、报修（仅现场拍摄、提交后返回并刷新、工单时间线）、IC 卡、收款账户、语言切换、四个底栏 Tab 原位切换及「我的」菜单（不含公告）均通过；扫码页相机权限授予与预览正常，扫码结果回填由组件测试覆盖；iOS 真机尚未执行。待 Omise 正式商户确认后按 §11 D1/D2 接入真实验证与激活。
+
+### 16.6 公共分页列表
+
+- 新增 `AppPagedListView<T>`（`core/widgets`），基于 `AppPagedListFooter` 与 `AppEmptyState` 统一处理加载中、首屏失败重试、空态、下拉刷新与触底加载；设备列表、取水订单、分润账单、提现记录、报修列表、消息中心、IC 卡充值记录均已接入。
+- 新增 `AppAsyncView<T>`（`core/widgets`），统一详情/异步内容的「有数据 / 加载中 / 首屏失败重试 / 空数据」四态；设备详情、分润账单明细、报修详情、消息详情、提现详情弹层、收款账户页与首页均已接入。
+- 报修列表改为服务端分组分页：`GET /partner/work-orders` 新增 `status_group=active|history`（进行中 = 待接收 + 处理中，历史 = 已完成 + 已关闭），每页 20 条触底加载。
+- 充值记录列表恢复分页懒加载（每页 20 条），统计卡累计金额改由列表响应 `paid_total_cents`（已支付且非异常）提供，不再循环拉取全部订单。
