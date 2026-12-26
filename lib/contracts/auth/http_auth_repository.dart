@@ -19,21 +19,21 @@ class HttpAuthRepository implements AuthRepository {
   Future<String?> accessToken() => _sessionStore.readToken();
 
   @override
-  Future<OperatorProfileDto> login({
-    required String username,
+  Future<PartnerProfileDto> login({
+    required String loginAccount,
     required String password,
   }) async {
     final session = await _authApi.login(
-      username: username,
+      loginAccount: loginAccount,
       password: password,
     );
     await _sessionStore.writeToken(session.token);
-    await _sessionStore.writeOperatorId(session.operatorId);
-    return _authApi.me();
+    await _sessionStore.writeSubjectId(session.partner.id);
+    return session.partner;
   }
 
   @override
-  Future<OperatorProfileDto> loadProfile() => _authApi.me();
+  Future<PartnerProfileDto> loadProfile() => _authApi.me();
 
   @override
   Future<void> logout() async {
@@ -43,4 +43,13 @@ class HttpAuthRepository implements AuthRepository {
       await _sessionStore.clear();
     }
   }
+
+  @override
+  Future<void> changePassword({
+    required String oldPassword,
+    required String newPassword,
+  }) => _authApi.changePassword(
+    oldPassword: oldPassword,
+    newPassword: newPassword,
+  );
 }

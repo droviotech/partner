@@ -24,6 +24,9 @@ class AppLocaleProvider extends ChangeNotifier implements LocaleProvider {
   Locale? _manual;
 
   @override
+  Listenable? get listenable => this;
+
+  @override
   Locale get currentLocale => _manual ?? resolve(_dispatcher.locale);
 
   static Locale resolve(Locale? systemLocale) {

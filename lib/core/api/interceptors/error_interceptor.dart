@@ -24,14 +24,27 @@ class ErrorInterceptor extends InterceptorsWrapper {
   ApiException _toApiException(DioException error) {
     final response = error.response;
     final statusCode = response?.statusCode;
+    final body = response?.data;
+    final bodyCode = body is Map<String, dynamic>
+        ? body['code'] as String?
+        : null;
+    final bodyMessage = body is Map<String, dynamic>
+        ? body['message'] as String?
+        : null;
 
     if (statusCode == 401) {
-      _sessionEvents.fireSessionExpired();
+      // 登录接口的 401 表示账号密码错误或账号停用，不触发全局会话失效。
+      final isLoginRequest = error.requestOptions.uri.path.endsWith(
+        '/auth/login',
+      );
+      if (!isLoginRequest) {
+        _sessionEvents.fireSessionExpired();
+      }
       return ApiException(
         type: ApiErrorType.unauthorized,
         statusCode: 401,
-        code: 'UNAUTHORIZED',
-        message: 'session expired',
+        code: bodyCode ?? 'UNAUTHORIZED',
+        message: bodyMessage ?? 'session expired',
       );
     }
 
@@ -39,19 +52,19 @@ class ErrorInterceptor extends InterceptorsWrapper {
       return ApiException(
         type: ApiErrorType.forbidden,
         statusCode: 403,
-        code: 'FORBIDDEN',
+        code: bodyCode ?? 'FORBIDDEN',
+        message: bodyMessage,
       );
     }
 
     if (response != null) {
-      final body = response.data;
       final code = statusCode ?? 0;
       if (body is Map<String, dynamic>) {
         return ApiException(
           type: code >= 500 ? ApiErrorType.server : ApiErrorType.business,
           statusCode: code,
-          code: body['code'] as String?,
-          message: body['message'] as String?,
+          code: bodyCode,
+          message: bodyMessage,
           details: body['details'] is Map<String, dynamic>
               ? body['details'] as Map<String, dynamic>
               : null,

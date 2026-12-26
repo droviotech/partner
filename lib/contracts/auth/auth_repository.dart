@@ -2,10 +2,14 @@ import 'auth_models.dart';
 
 abstract class AuthRepository {
   Future<String?> accessToken();
-  Future<OperatorProfileDto> login({
-    required String username,
+  Future<PartnerProfileDto> login({
+    required String loginAccount,
     required String password,
   });
-  Future<OperatorProfileDto> loadProfile();
+  Future<PartnerProfileDto> loadProfile();
   Future<void> logout();
+  Future<void> changePassword({
+    required String oldPassword,
+    required String newPassword,
+  });
 }

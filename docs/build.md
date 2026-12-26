@@ -1,11 +1,12 @@
-# 构建与发布（参考 heron 项目）
+# 构建与发布
 
 ## 版本号
 
-- 唯一来源为 `pubspec.yaml` 的 `version` 字段，格式：`YYYY.MM.DD+<构建号>`，如 `2026.11.19+15`。
+- 唯一来源为 `pubspec.yaml` 的 `version` 字段，语义化版本：`主.次.修订+构建号`，如 `1.0.0+1`。
+- 递增规则：发版时修订号 +1；完整小需求或新能力进次版本号；不兼容改动进主版本号；三端各自独立编号。
+- 构建号每次发版 +1，不复用也不回退：它就是 Android 的 versionCode 与 iOS 的 CFBundleVersion，Google Play 与 App Store 都拒绝重复或更小的构建号，Android 侧装低构建号的包也会被当作降级拒绝。
 - Android 的 versionName/versionCode、iOS 的 CFBundleShortVersionString/CFBundleVersion 均取自该字段，两端保持一致。
-- 生成方式：`source <(bash tools/version.sh)`，输出 `VERSION` / `BUILD_NUMBER` / `IOS_VERSION`（均来自 pubspec）。
-- 发版前手动修改 pubspec.yaml 的 version，不要再用 `--build-name/--build-number` 传入其他值。
+- 发版前只改 `pubspec.yaml` 的 `version`，不要在命令行用 `--build-name` / `--build-number` 覆盖：`flutter build` 默认就从 pubspec 读取，命令行再传一次只会出现与 pubspec 不一致的版本号。
 
 ## 环境配置
 
@@ -36,15 +37,13 @@ CI 上由 workflow 从 Actions secrets 恢复签名材料，密钥不写入仓�
 - Android release：
 
   ```bash
-  source <(bash tools/version.sh)
-  flutter build apk --release --build-name "$VERSION" --build-number "$BUILD_NUMBER"
+  flutter build apk --release
   ```
 
 - iOS release（Mac 本地）：
 
   ```bash
-  source <(bash tools/version.sh)
-  flutter build ipa --release --build-name "$IOS_VERSION" --build-number "$BUILD_NUMBER"
+  flutter build ipa --release
   ```
 
 - 集成测试（真机/模拟器）：

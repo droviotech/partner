@@ -22,6 +22,16 @@ class AppTextStyles {
         fontWeight: FontWeight.w600,
         color: primaryColor,
       ),
+      titleMedium: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        color: primaryColor,
+      ),
+      titleSmall: TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: primaryColor,
+      ),
       bodyLarge: TextStyle(fontSize: 16, color: primaryColor),
       bodyMedium: TextStyle(fontSize: 14, color: primaryColor),
       labelLarge: TextStyle(
@@ -30,6 +40,16 @@ class AppTextStyles {
         color: primaryColor,
       ),
       bodySmall: TextStyle(fontSize: 12, color: secondaryColor),
+      labelMedium: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        color: secondaryColor,
+      ),
+      labelSmall: TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w500,
+        color: secondaryColor,
+      ),
     );
   }
 }

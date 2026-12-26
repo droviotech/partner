@@ -1,1 +1,2 @@
-"CFBundleDisplayName" = "合作方端";
+"CFBundleDisplayName" = "鸥伴";
+"NSCameraUsageDescription" = "用于扫码识别设备编码";

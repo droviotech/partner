@@ -10,6 +10,7 @@ import 'push_gateway.dart';
 class FirebasePushGateway implements PushGateway {
   FirebaseMessaging? _messaging;
   final _messages = StreamController<dynamic>.broadcast();
+  final _taps = StreamController<Map<String, String>>.broadcast();
 
   @override
   Future<void> init() async {
@@ -23,6 +24,13 @@ class FirebasePushGateway implements PushGateway {
       );
       logInfo('push permission: ${settings.authorizationStatus}');
       FirebaseMessaging.onMessage.listen((message) => _messages.add(message));
+      FirebaseMessaging.onMessageOpenedApp.listen(
+        (message) => _taps.add(_stringMap(message.data)),
+      );
+      final initial = await _messaging!.getInitialMessage();
+      if (initial != null) {
+        _taps.add(_stringMap(initial.data));
+      }
     } catch (e, s) {
       // 本地未配置 google-services.json / GoogleService-Info.plist 时降级为不可用
       logWarning('push init failed: $e');
@@ -43,6 +51,12 @@ class FirebasePushGateway implements PushGateway {
 
   @override
   Stream<dynamic> get onMessage => _messages.stream;
+
+  @override
+  Stream<Map<String, String>> get onNotificationTap => _taps.stream;
+
+  Map<String, String> _stringMap(Map<String, dynamic> data) =>
+      data.map((key, value) => MapEntry(key, value?.toString() ?? ''));
 
   @override
   Future<void> requestPermission() async {
