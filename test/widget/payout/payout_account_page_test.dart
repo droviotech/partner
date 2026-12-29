@@ -162,9 +162,37 @@ void main() {
             'account_last4': '2217',
             'holder_name': '张三',
             'has_tax_id': false,
+            'tax_id_last4': '****0001',
           },
           after: {
             'recipient_type': 'corporation',
+            'recipient_name': '张三',
+            'bank_code': 'scb',
+            'bank_name': '汇商银行',
+            'account_last4': '8899',
+            'holder_name': '张三',
+            'has_tax_id': true,
+            'tax_id_last4': '****0009',
+          },
+        ),
+        // 历史遗留的无字段差异记录仍原样展示
+        PayoutChangeLogDto(
+          id: 2,
+          time: '2026-12-17T09:00:00+07:00',
+          source: 'partner',
+          operatorType: 'partner',
+          operatorName: '',
+          before: {
+            'recipient_type': 'individual',
+            'recipient_name': '张三',
+            'bank_code': 'scb',
+            'bank_name': '汇商银行',
+            'account_last4': '8899',
+            'holder_name': '张三',
+            'has_tax_id': true,
+          },
+          after: {
+            'recipient_type': 'individual',
             'recipient_name': '张三',
             'bank_code': 'scb',
             'bank_name': '汇商银行',
@@ -213,7 +241,11 @@ void main() {
     expect(find.text('收款银行: 开泰银行 → 汇商银行'), findsOneWidget);
     expect(find.text('银行账号: ****2217 → ****8899'), findsOneWidget);
     expect(find.text('已登记税号: 否 → 是'), findsOneWidget);
+    expect(find.text('税号: ****0001 → ****0009'), findsOneWidget);
     expect(find.textContaining('recipient_type'), findsNothing);
+    expect(find.textContaining('tax_id_changed'), findsNothing);
+    expect(find.text('无字段变化'), findsOneWidget);
+    expect(find.text('2026-12-17 09:00 · 合作端'), findsOneWidget);
   });
 
   testWidgets('泰文界面按银行编码展示泰文银行名，包含历史变更记录', (tester) async {
