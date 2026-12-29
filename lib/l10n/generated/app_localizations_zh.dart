@@ -668,6 +668,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get messageNotFound => '消息不存在';
 
   @override
+  String get backToMessageCenter => '返回消息中心';
+
+  @override
+  String get messageDetailLoadFailed => '消息详情加载失败';
+
+  @override
+  String get historyAnnouncement => '历史公告';
+
+  @override
+  String get messageResultApproved => '已通过';
+
+  @override
+  String get messageResultRejected => '已驳回';
+
+  @override
   String get goHandle => '去处理';
 
   @override
@@ -1790,6 +1805,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get messageNotFound => '消息不存在';
+
+  @override
+  String get backToMessageCenter => '返回消息中心';
+
+  @override
+  String get messageDetailLoadFailed => '消息详情加载失败';
+
+  @override
+  String get historyAnnouncement => '历史公告';
+
+  @override
+  String get messageResultApproved => '已通过';
+
+  @override
+  String get messageResultRejected => '已驳回';
 
   @override
   String get goHandle => '去处理';

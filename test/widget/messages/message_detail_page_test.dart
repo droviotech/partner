@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:partner/contracts/messages/message_models.dart';
+import 'package:partner/core/api/api_exception.dart';
 import 'package:partner/core/widgets/widgets.dart';
 import 'package:partner/features/messages/application/message_detail_cubit.dart';
 import 'package:partner/features/messages/presentation/message_detail_page.dart';
@@ -16,6 +17,15 @@ class _DetailMessageRepository extends FakeMessageRepository {
 
   @override
   Future<AppMessageDetailDto> messageDetail(int id) async => detail;
+}
+
+class _ErrorMessageRepository extends FakeMessageRepository {
+  _ErrorMessageRepository(this.error);
+
+  final ApiException error;
+
+  @override
+  Future<AppMessageDetailDto> messageDetail(int id) async => throw error;
 }
 
 Future<void> _pumpDetail(
@@ -67,7 +77,12 @@ void main() {
     expect(find.byType(AppBottomActions), findsOneWidget);
     expect(actionFinder, findsOneWidget);
     expect(find.text('查看工单'), findsOneWidget);
-    expect(find.text('发布者: 系统'), findsOneWidget);
+    expect(find.text('发布者'), findsOneWidget);
+    expect(find.text('系统'), findsOneWidget);
+    expect(
+      find.textContaining('工单 WO20261221004 已提交', findRichText: true),
+      findsOneWidget,
+    );
     // 页面内部不再重复展示「消息详情」关联卡片，只保留顶部标题栏
     expect(find.text('消息详情'), findsOneWidget);
     expect(
@@ -103,7 +118,9 @@ void main() {
 
     expect(find.byType(AppBottomActions), findsNothing);
     expect(find.byKey(const ValueKey('message-primary-action')), findsNothing);
-    expect(find.text('发布者: 平台'), findsOneWidget);
+    expect(find.text('发布者'), findsOneWidget);
+    expect(find.text('平台'), findsOneWidget);
+    expect(find.textContaining('公告正文', findRichText: true), findsOneWidget);
   });
 
   testWidgets('业务消息未带发布者时展示平台', (tester) async {
@@ -127,7 +144,8 @@ void main() {
       ),
     );
 
-    expect(find.text('发布者: 平台'), findsOneWidget);
+    expect(find.text('发布者'), findsOneWidget);
+    expect(find.text('平台'), findsOneWidget);
     expect(find.text('消息详情'), findsOneWidget);
   });
 
@@ -263,5 +281,89 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('账单明细页 B-20261223-AGE002'), findsOneWidget);
     expect(find.text('分润订单页'), findsNothing);
+  });
+
+  testWidgets('消息不存在时展示返回消息中心入口，加载失败时可重试', (tester) async {
+    final notFoundCubit = MessageDetailCubit(
+      repository: _ErrorMessageRepository(
+        const ApiException(
+          type: ApiErrorType.business,
+          statusCode: 404,
+          code: 'ANNOUNCEMENT_NOT_FOUND',
+        ),
+      ),
+    );
+    addTearDown(notFoundCubit.close);
+    await notFoundCubit.load(11);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale.fromSubtags(
+          languageCode: 'zh',
+          scriptCode: 'Hans',
+        ),
+        supportedLocales: const [
+          Locale('th'),
+          Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: MessageDetailPage(messageId: 11, cubit: notFoundCubit),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('消息不存在'), findsOneWidget);
+    expect(find.text('返回消息中心'), findsOneWidget);
+    expect(find.byType(AppBottomActions), findsNothing);
+
+    final failedCubit = MessageDetailCubit(
+      repository: _ErrorMessageRepository(
+        const ApiException(type: ApiErrorType.server, statusCode: 500),
+      ),
+    );
+    addTearDown(failedCubit.close);
+    await failedCubit.load(12);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale.fromSubtags(
+          languageCode: 'zh',
+          scriptCode: 'Hans',
+        ),
+        supportedLocales: const [
+          Locale('th'),
+          Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: MessageDetailPage(messageId: 12, cubit: failedCubit),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('消息详情加载失败'), findsOneWidget);
+    expect(find.text('重试'), findsOneWidget);
+  });
+
+  testWidgets('已下架公告展示历史公告标签而非错误文案', (tester) async {
+    await _pumpDetail(
+      tester,
+      const AppMessageDetailDto(
+        id: 13,
+        type: 'announcement',
+        title: '历史公告标题',
+        content: '<p>公告正文</p>',
+        publishedAt: '2026-12-21T02:00:00Z',
+        publisherName: '平台',
+        read: true,
+        active: false,
+        result: '',
+        relatedType: '',
+        relatedId: 0,
+        relatedNo: '',
+        relatedWarehouseId: 0,
+        regionCode: '',
+      ),
+    );
+
+    expect(find.text('历史公告'), findsOneWidget);
+    expect(find.text('公告已下架或不存在'), findsNothing);
   });
 }

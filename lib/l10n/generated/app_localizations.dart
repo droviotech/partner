@@ -1389,6 +1389,36 @@ abstract class AppLocalizations {
   /// **'ไม่พบข้อความ'**
   String get messageNotFound;
 
+  /// No description provided for @backToMessageCenter.
+  ///
+  /// In th, this message translates to:
+  /// **'กลับไปที่ศูนย์ข้อความ'**
+  String get backToMessageCenter;
+
+  /// No description provided for @messageDetailLoadFailed.
+  ///
+  /// In th, this message translates to:
+  /// **'โหลดรายละเอียดข้อความไม่สำเร็จ'**
+  String get messageDetailLoadFailed;
+
+  /// No description provided for @historyAnnouncement.
+  ///
+  /// In th, this message translates to:
+  /// **'ประกาศย้อนหลัง'**
+  String get historyAnnouncement;
+
+  /// No description provided for @messageResultApproved.
+  ///
+  /// In th, this message translates to:
+  /// **'อนุมัติแล้ว'**
+  String get messageResultApproved;
+
+  /// No description provided for @messageResultRejected.
+  ///
+  /// In th, this message translates to:
+  /// **'ถูกปฏิเสธ'**
+  String get messageResultRejected;
+
   /// No description provided for @goHandle.
   ///
   /// In th, this message translates to:

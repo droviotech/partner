@@ -673,6 +673,21 @@ class AppLocalizationsTh extends AppLocalizations {
   String get messageNotFound => 'ไม่พบข้อความ';
 
   @override
+  String get backToMessageCenter => 'กลับไปที่ศูนย์ข้อความ';
+
+  @override
+  String get messageDetailLoadFailed => 'โหลดรายละเอียดข้อความไม่สำเร็จ';
+
+  @override
+  String get historyAnnouncement => 'ประกาศย้อนหลัง';
+
+  @override
+  String get messageResultApproved => 'อนุมัติแล้ว';
+
+  @override
+  String get messageResultRejected => 'ถูกปฏิเสธ';
+
+  @override
   String get goHandle => 'ไปดำเนินการ';
 
   @override

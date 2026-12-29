@@ -5,11 +5,17 @@ import 'package:partner/core/api/api_exception.dart';
 import 'package:partner/core/bloc/safe_cubit.dart';
 
 class MessageDetailState {
-  const MessageDetailState({this.detail, this.loading = false, this.error});
+  const MessageDetailState({
+    this.detail,
+    this.loading = false,
+    this.error,
+    this.notFound = false,
+  });
 
   final AppMessageDetailDto? detail;
   final bool loading;
   final String? error;
+  final bool notFound;
 }
 
 @injectable
@@ -33,7 +39,12 @@ class MessageDetailCubit extends SafeCubit<MessageDetailState> {
         }
       }
     } on ApiException catch (e) {
-      emit(MessageDetailState(error: e.code ?? e.type.name));
+      emit(
+        MessageDetailState(
+          error: e.code ?? e.type.name,
+          notFound: e.statusCode == 404,
+        ),
+      );
     }
   }
 }
