@@ -45,86 +45,91 @@ class _BillDetailView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.billDetail)),
       body: BlocBuilder<BillDetailCubit, BillDetailState>(
-        builder: (context, state) => AppAsyncView<CommissionBillDetailDto>(
-          value: state.detail,
-          loading: state.loading,
-          error: state.error,
-          onRetry: () => context.read<BillDetailCubit>().load(billNo),
-          loadFailedTitle: l10n.loadFailed,
-          tryAgainLabel: l10n.tryAgain,
-          retryLabel: l10n.retry,
-          builder: (context, detail) => ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+        builder: (context, state) {
+          final detail = state.detail;
+          return AppPagedListView<CommissionBillOrderDto>(
+            header: detail == null ? null : _buildHeader(context, detail),
+            items: state.orders,
+            total: state.ordersTotal,
+            loading: state.loading,
+            loadingMore: state.loadingMore,
+            error: state.error,
+            onRefresh: () => context.read<BillDetailCubit>().load(billNo),
+            onLoadMore: () => context.read<BillDetailCubit>().loadMoreOrders(),
+            itemBuilder: (context, order) => _BillOrderRow(order: order),
+            emptyIcon: Icons.receipt_long_outlined,
+            emptyTitle: l10n.noOrders,
+            loadFailedLabel: l10n.loadFailed,
+            tryAgainLabel: l10n.tryAgain,
+            retryLabel: l10n.retry,
+            allLoadedLabel: l10n.noMore,
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, CommissionBillDetailDto detail) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppSectionCard(
+          title: l10n.billSummary,
+          child: Column(
             children: [
-              AppSectionCard(
-                title: l10n.billSummary,
-                child: Column(
-                  children: [
-                    AppInfoRow(label: l10n.billNo, value: detail.billNo),
-                    AppInfoRow(
-                      label: l10n.timeLabel,
-                      value: detail.businessDate,
-                    ),
-                    AppInfoRow(
-                      label: l10n.billDeviceCount,
-                      value: '${detail.deviceCount}',
-                    ),
-                    AppInfoRow(
-                      label: l10n.billOrderCount,
-                      value: '${detail.orderCount}',
-                    ),
-                    AppInfoRow(
-                      label: l10n.billTotalVolume,
-                      value: waterVolumeSummary(
-                        l10n,
-                        detail.pureVolumeMl,
-                        detail.mineralVolumeMl,
-                      ),
-                    ),
-                  ],
-                ),
+              AppInfoRow(label: l10n.billNo, value: detail.billNo),
+              AppInfoRow(label: l10n.timeLabel, value: detail.businessDate),
+              AppInfoRow(
+                label: l10n.billDeviceCount,
+                value: '${detail.deviceCount}',
               ),
-              const SizedBox(height: AppSpacing.lg),
-              AppSectionCard(
-                title: l10n.billTotalProfit,
-                child: Column(
-                  children: [
-                    AppInfoRow(
-                      label: l10n.billPureProfit,
-                      value: formatBaht(detail.pureAmountCents),
-                    ),
-                    AppInfoRow(
-                      label: l10n.billMineralProfit,
-                      value: formatBaht(detail.mineralAmountCents),
-                    ),
-                    AppInfoRow(
-                      label: l10n.billTotal,
-                      value: formatBaht(detail.amountCents),
-                    ),
-                  ],
-                ),
+              AppInfoRow(
+                label: l10n.billOrderCount,
+                value: '${detail.orderCount}',
               ),
-              const SizedBox(height: AppSpacing.lg),
-              AppSectionCard(
-                title: l10n.billOrderDetails,
-                child: detail.orders.isEmpty
-                    ? Text(
-                        l10n.noOrders,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      )
-                    : Column(
-                        children: detail.orders
-                            .map((order) => _BillOrderRow(order: order))
-                            .toList(growable: false),
-                      ),
+              AppInfoRow(
+                label: l10n.billTotalVolume,
+                value: waterVolumeSummary(
+                  l10n,
+                  detail.pureVolumeMl,
+                  detail.mineralVolumeMl,
+                ),
               ),
             ],
           ),
         ),
-      ),
+        const SizedBox(height: AppSpacing.lg),
+        AppSectionCard(
+          title: l10n.billTotalProfit,
+          child: Column(
+            children: [
+              AppInfoRow(
+                label: l10n.billPureProfit,
+                value: formatBaht(detail.pureAmountCents),
+              ),
+              AppInfoRow(
+                label: l10n.billMineralProfit,
+                value: formatBaht(detail.mineralAmountCents),
+              ),
+              AppInfoRow(
+                label: l10n.billTotal,
+                value: formatBaht(detail.amountCents),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Text(
+          l10n.billOrderDetails,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+      ],
     );
   }
 }
@@ -137,41 +142,49 @@ class _BillOrderRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  order.orderNo,
-                  style: const TextStyle(fontSize: 12),
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    order.orderNo,
+                    style: const TextStyle(fontSize: 13),
+                  ),
                 ),
-              ),
-              Text(
-                formatBaht(order.amountCents),
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                Text(
+                  formatBaht(order.amountCents),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '${order.deviceSn} · ${waterTypeLabel(l10n, order.waterType)} · ${formatVolumeMl(order.volumeMl)}',
-            style: const TextStyle(
-              fontSize: 11,
-              color: AppColors.textSecondary,
+              ],
             ),
-          ),
-          Text(
-            formatBangkokDateTimeString(order.businessAt),
-            style: const TextStyle(fontSize: 10, color: AppColors.textTertiary),
-          ),
-        ],
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              '${order.deviceSn} · ${waterTypeLabel(l10n, order.waterType)} · ${formatVolumeMl(order.volumeMl)}',
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              formatBangkokDateTimeString(order.businessAt),
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppColors.textTertiary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -12,5 +12,11 @@ abstract class ProfitRepository {
 
   Future<CommissionBillDetailDto> billDetail(String billNo);
 
+  Future<PageResult<CommissionBillOrderDto>> billOrders(
+    String billNo, {
+    int page = 1,
+    int pageSize = 20,
+  });
+
   Future<FinanceSummaryDto> financeSummary();
 }

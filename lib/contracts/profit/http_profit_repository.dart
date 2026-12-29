@@ -42,6 +42,20 @@ class HttpProfitRepository implements ProfitRepository {
       );
 
   @override
+  Future<PageResult<CommissionBillOrderDto>> billOrders(
+    String billNo, {
+    int page = 1,
+    int pageSize = 20,
+  }) => _client.get<PageResult<CommissionBillOrderDto>>(
+    'commission-bills/${Uri.encodeComponent(billNo)}/orders',
+    query: {'page': page, 'page_size': pageSize},
+    decode: (json) => PageResult.fromJson(
+      asMap(json) ?? const {},
+      (item) => CommissionBillOrderDto.fromJson(asMap(item) ?? const {}),
+    ),
+  );
+
+  @override
   Future<FinanceSummaryDto> financeSummary() => _client.get<FinanceSummaryDto>(
     'finance/summary',
     decode: (json) => FinanceSummaryDto.fromJson(asMap(json) ?? const {}),

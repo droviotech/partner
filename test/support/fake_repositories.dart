@@ -189,18 +189,27 @@ class FakeProfitRepository implements ProfitRepository {
         createdAt: '2026-12-21T00:00:00Z',
         pureAmountCents: 1500,
         mineralAmountCents: 0,
-        orders: const [
-          CommissionBillOrderDto(
-            orderNo: 'ORD-1',
-            deviceSn: 'SN-G-000001',
-            deviceName: '演示设备',
-            waterType: 'pure',
-            volumeMl: 1000,
-            amountCents: 1500,
-            businessAt: '2026-12-20T03:00:00Z',
-          ),
-        ],
       );
+
+  @override
+  Future<PageResult<CommissionBillOrderDto>> billOrders(
+    String billNo, {
+    int page = 1,
+    int pageSize = 20,
+  }) async => const PageResult(
+    items: [
+      CommissionBillOrderDto(
+        orderNo: 'ORD-1',
+        deviceSn: 'SN-G-000001',
+        deviceName: '演示设备',
+        waterType: 'pure',
+        volumeMl: 1000,
+        amountCents: 1500,
+        businessAt: '2026-12-20T03:00:00Z',
+      ),
+    ],
+    total: 1,
+  );
 
   @override
   Future<FinanceSummaryDto> financeSummary() async => summary;

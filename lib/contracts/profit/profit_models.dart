@@ -94,12 +94,10 @@ class CommissionBillDetailDto extends CommissionBillDto {
     required super.createdAt,
     required this.pureAmountCents,
     required this.mineralAmountCents,
-    required this.orders,
   });
 
   final int pureAmountCents;
   final int mineralAmountCents;
-  final List<CommissionBillOrderDto> orders;
 
   factory CommissionBillDetailDto.fromJson(Map<String, dynamic> json) {
     final base = CommissionBillDto.fromJson(json);
@@ -118,9 +116,6 @@ class CommissionBillDetailDto extends CommissionBillDto {
       createdAt: base.createdAt,
       pureAmountCents: asInt(json['pure_amount_cents']),
       mineralAmountCents: asInt(json['mineral_amount_cents']),
-      orders: asMapList(
-        json['orders'],
-      ).map(CommissionBillOrderDto.fromJson).toList(growable: false),
     );
   }
 }
