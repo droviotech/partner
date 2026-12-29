@@ -77,12 +77,19 @@ class _ICCardViewState extends State<_ICCardView> with RouteAware {
   void _query() {
     final l10n = AppLocalizations.of(context);
     final cardNo = _cardController.text.trim();
+    final cubit = context.read<ICCardCubit>();
+    if (cardNo.isEmpty) {
+      setState(() => _inputError = l10n.icCardNoRequired);
+      cubit.clear();
+      return;
+    }
     if (!RegExp(r'^\d{9}$').hasMatch(cardNo)) {
       setState(() => _inputError = l10n.icCardInvalid);
+      cubit.clear();
       return;
     }
     setState(() => _inputError = null);
-    context.read<ICCardCubit>().query(cardNo);
+    cubit.query(cardNo);
   }
 
   int? get _amountCents {
@@ -99,7 +106,9 @@ class _ICCardViewState extends State<_ICCardView> with RouteAware {
         builder: (context, state) {
           final card = state.card;
           final amount = _amountCents;
-          final canRecharge = amount != null && amount > 0 && amount <= 1000000;
+          final maxCents = card?.maxRechargeCents ?? 1000000;
+          final overLimit = amount != null && amount > maxCents;
+          final canRecharge = amount != null && amount > 0 && !overLimit;
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
@@ -108,6 +117,11 @@ class _ICCardViewState extends State<_ICCardView> with RouteAware {
                 keyboardType: TextInputType.number,
                 maxLength: 9,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                onChanged: (_) {
+                  if (_inputError != null) {
+                    setState(() => _inputError = null);
+                  }
+                },
                 onSubmitted: (_) => _query(),
                 decoration: InputDecoration(
                   hintText: l10n.icCardHint,
@@ -134,6 +148,18 @@ class _ICCardViewState extends State<_ICCardView> with RouteAware {
                 )
               else if (card != null) ...[
                 _CardSummary(card: card),
+                if (!card.canRecharge) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  AppSectionCard(
+                    child: Text(
+                      l10n.icCardCannotRecharge,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
                 if (card.canRecharge) ...[
                   const SizedBox(height: AppSpacing.lg),
                   AppSectionCard(
@@ -175,6 +201,41 @@ class _ICCardViewState extends State<_ICCardView> with RouteAware {
                             decoration: const InputDecoration(hintText: '฿'),
                           ),
                         ),
+                        if (overLimit) ...[
+                          Padding(
+                            padding: const EdgeInsets.only(top: AppSpacing.xs),
+                            child: Text(
+                              l10n.icCardOverLimit(formatBaht(maxCents)),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.error,
+                              ),
+                            ),
+                          ),
+                        ],
+                        if (amount != null && amount > 0) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  l10n.icCardEstimatedBalance,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                formatBaht(card.balanceCents + amount),
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                         const SizedBox(height: AppSpacing.md),
                         AppPrimaryButton(
                           label: l10n.icCardRechargeNow,

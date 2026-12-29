@@ -155,6 +155,16 @@ class _WorkOrderCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (item.status == 'closed' && item.closeReason.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  '${l10n.workOrderClosedReason}: ${item.closeReason}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
             ],
           ),
         ),

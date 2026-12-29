@@ -5,6 +5,7 @@ import 'package:partner/contracts/common/finance_status.dart';
 import 'package:partner/contracts/payout/payout_models.dart';
 import 'package:partner/core/design/app_colors.dart';
 import 'package:partner/core/design/app_metrics.dart';
+import 'package:partner/core/time/bangkok_time.dart';
 import 'package:partner/core/widgets/widgets.dart';
 import 'package:partner/features/common/presentation/partner_labels.dart';
 import 'package:partner/features/payout/application/payout_account_cubit.dart';
@@ -328,7 +329,7 @@ class _PayoutFormState extends State<_PayoutForm> {
             children: [
               if (account.registered) ...[
                 Text(
-                  '${account.bankName} · ••••${account.accountLast4}',
+                  '${payoutBankName(widget.banks, account.bankCode, account.bankName)} · ••••${account.accountLast4}',
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -431,16 +432,8 @@ class _PayoutFormState extends State<_PayoutForm> {
               children: account.changeLog
                   .take(5)
                   .map(
-                    (log) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Text(
-                        '${log.operatorName} · ${log.source}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
+                    (log) =>
+                        _PayoutChangeLogItem(log: log, banks: widget.banks),
                   )
                   .toList(growable: false),
             ),
@@ -654,5 +647,44 @@ class _PayoutFormState extends State<_PayoutForm> {
       default:
         return const SizedBox.shrink();
     }
+  }
+}
+
+class _PayoutChangeLogItem extends StatelessWidget {
+  const _PayoutChangeLogItem({required this.log, required this.banks});
+
+  final PayoutChangeLogDto log;
+  final List<PartnerBankDto> banks;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final header = <String>[
+      formatBangkokDateTimeString(log.time),
+      if (log.operatorName.isNotEmpty) log.operatorName,
+      payoutChangeSourceLabel(l10n, log.source),
+    ].where((part) => part.isNotEmpty).join(' · ');
+    final lines = payoutChangeLogLines(l10n, log, banks: banks);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            header,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 2),
+          for (final line in lines)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(line, style: const TextStyle(fontSize: 12)),
+            ),
+        ],
+      ),
+    );
   }
 }

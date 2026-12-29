@@ -14,6 +14,9 @@ class PartnerHomeDto {
     required this.settledCents,
     required this.minWithdrawCents,
     required this.deviceCount,
+    required this.onlineDeviceCount,
+    required this.offlineDeviceCount,
+    required this.abnormalDeviceCount,
     required this.monthOrderCount,
     required this.maintenanceCount,
     required this.workOrderTodo,
@@ -34,6 +37,9 @@ class PartnerHomeDto {
   final int settledCents;
   final int minWithdrawCents;
   final int deviceCount;
+  final int onlineDeviceCount;
+  final int offlineDeviceCount;
+  final int abnormalDeviceCount;
   final int monthOrderCount;
   final int maintenanceCount;
   final int workOrderTodo;
@@ -54,6 +60,9 @@ class PartnerHomeDto {
     settledCents: asInt(json['settled_cents']),
     minWithdrawCents: asInt(json['min_withdraw_cents']),
     deviceCount: asInt(json['device_count']),
+    onlineDeviceCount: asInt(json['online_device_count']),
+    offlineDeviceCount: asInt(json['offline_device_count']),
+    abnormalDeviceCount: asInt(json['abnormal_device_count']),
     monthOrderCount: asInt(json['month_order_count']),
     maintenanceCount: asInt(json['maintenance_count']),
     workOrderTodo: asInt(json['work_order_todo']),

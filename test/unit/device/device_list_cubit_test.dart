@@ -31,6 +31,8 @@ class _SessionStore implements SessionStore {
 
 class _RecordingDeviceRepository implements DeviceRepository {
   final List<String?> keywords = [];
+  final List<String?> networkStatuses = [];
+  final List<bool?> abnormals = [];
 
   @override
   Future<PageResult<PartnerDeviceDto>> listDevices({
@@ -38,10 +40,13 @@ class _RecordingDeviceRepository implements DeviceRepository {
     String? ownership,
     String? networkStatus,
     String? runStatus,
+    bool? abnormal,
     int page = 1,
     int pageSize = 20,
   }) async {
     keywords.add(keyword);
+    networkStatuses.add(networkStatus);
+    abnormals.add(abnormal);
     return const PageResult(items: [], total: 0);
   }
 
@@ -75,6 +80,32 @@ void main() {
     await cubit.applyFilter(keyword: 'SN-G-000001');
     expect(repository.keywords.single, 'SN-G-000001');
     expect(cache.read<Object?>(7, 'devices'), isNull);
+    await cubit.close();
+  });
+
+  test('状态筛选按在线/离线/异常传给接口且不写缓存', () async {
+    final repository = _RecordingDeviceRepository();
+    final cubit = DeviceListCubit(
+      repository: repository,
+      cacheStore: cache,
+      sessionStore: session,
+    );
+    await cubit.applyFilter(statusFilter: 'online');
+    expect(repository.networkStatuses.single, 'online');
+    expect(repository.abnormals.single, isNull);
+    expect(cache.read<Object?>(7, 'devices'), isNull);
+
+    await cubit.applyFilter(statusFilter: 'offline');
+    expect(repository.networkStatuses.last, 'offline');
+    expect(repository.abnormals.last, isNull);
+
+    await cubit.applyFilter(statusFilter: 'abnormal');
+    expect(repository.networkStatuses.last, isNull);
+    expect(repository.abnormals.last, isTrue);
+
+    await cubit.applyFilter(statusFilter: '');
+    expect(repository.networkStatuses.last, isNull);
+    expect(repository.abnormals.last, isNull);
     await cubit.close();
   });
 

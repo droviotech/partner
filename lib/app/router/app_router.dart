@@ -64,7 +64,10 @@ class AppRouter {
         ),
         _page(
           '/orders',
-          (state) => OrdersPage(deviceSn: state.uri.queryParameters['device']),
+          (state) => OrdersPage(
+            deviceSn: state.uri.queryParameters['device'],
+            initialDate: state.uri.queryParameters['date'],
+          ),
         ),
         _page('/profit', (state) => const ProfitPage()),
         _page(

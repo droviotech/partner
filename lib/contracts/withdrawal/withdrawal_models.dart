@@ -143,6 +143,7 @@ class WithdrawalEventDto {
     required this.operatorType,
     required this.operatorName,
     required this.note,
+    this.providerTransferNo = '',
     required this.createdAt,
   });
 
@@ -150,6 +151,7 @@ class WithdrawalEventDto {
   final String operatorType;
   final String operatorName;
   final String note;
+  final String providerTransferNo;
   final String createdAt;
 
   factory WithdrawalEventDto.fromJson(Map<String, dynamic> json) =>
@@ -158,6 +160,7 @@ class WithdrawalEventDto {
         operatorType: asString(json['operator_type']),
         operatorName: asString(json['operator_name']),
         note: asString(json['note']),
+        providerTransferNo: asString(json['provider_transfer_no']),
         createdAt: asString(json['created_at']),
       );
 }

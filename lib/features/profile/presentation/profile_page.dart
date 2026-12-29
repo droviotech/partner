@@ -130,7 +130,14 @@ class _ProfileView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          _PayoutSummaryCard(onTap: () => context.push('/payout-account')),
+          _PayoutSummaryCard(
+            onTap: () async {
+              await context.push('/payout-account');
+              if (!context.mounted) return;
+              // 收款账户保存后返回「我的」需要同步摘要卡片
+              await context.read<PayoutAccountCubit>().load();
+            },
+          ),
           const SizedBox(height: AppSpacing.lg),
           Card(
             margin: EdgeInsets.zero,
@@ -194,10 +201,28 @@ class _ProfileView extends StatelessWidget {
   }
 }
 
-class _PayoutSummaryCard extends StatelessWidget {
+class _PayoutSummaryCard extends StatefulWidget {
   const _PayoutSummaryCard({required this.onTap});
 
   final VoidCallback onTap;
+
+  @override
+  State<_PayoutSummaryCard> createState() => _PayoutSummaryCardState();
+}
+
+class _PayoutSummaryCardState extends State<_PayoutSummaryCard> {
+  Locale? _locale;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = Localizations.localeOf(context);
+    if (_locale != null && _locale != locale) {
+      // 切换语言后按新语言重新获取收款账户与银行字典
+      context.read<PayoutAccountCubit>().load();
+    }
+    _locale = locale;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -208,7 +233,7 @@ class _PayoutSummaryCard extends StatelessWidget {
         final blockers = state.readiness?.blockers ?? const <String>[];
         return InkWell(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          onTap: onTap,
+          onTap: widget.onTap,
           child: AppSectionCard(
             title: l10n.payoutAccountTitle,
             trailing: const Icon(Icons.chevron_right, size: 18),
@@ -238,7 +263,7 @@ class _PayoutSummaryCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          '${account.bankName} · ••••${account.accountLast4}',
+                          '${payoutBankName(state.banks, account.bankCode, account.bankName)} · ••••${account.accountLast4}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(

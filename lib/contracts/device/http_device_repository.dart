@@ -17,6 +17,7 @@ class HttpDeviceRepository implements DeviceRepository {
     String? ownership,
     String? networkStatus,
     String? runStatus,
+    bool? abnormal,
     int page = 1,
     int pageSize = 20,
   }) => _client.get<PageResult<PartnerDeviceDto>>(
@@ -27,6 +28,7 @@ class HttpDeviceRepository implements DeviceRepository {
       if (networkStatus != null && networkStatus.isNotEmpty)
         'network_status': networkStatus,
       if (runStatus != null && runStatus.isNotEmpty) 'run_status': runStatus,
+      if (abnormal == true) 'abnormal': 'true',
       'page': page,
       'page_size': pageSize,
     },

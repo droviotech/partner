@@ -1,3 +1,4 @@
+import 'package:partner/contracts/payout/payout_models.dart';
 import 'package:partner/core/utils/volume_format.dart';
 import 'package:partner/core/widgets/widgets.dart';
 import 'package:partner/l10n/generated/app_localizations.dart';
@@ -147,6 +148,19 @@ String messageTypeLabel(AppLocalizations l10n, String? type) {
   }
 }
 
+String businessMessageSubtypeLabel(AppLocalizations l10n, String? relatedType) {
+  switch (relatedType) {
+    case 'device':
+      return l10n.msgBusinessDevice;
+    case 'profit_bill':
+      return l10n.msgBusinessProfit;
+    case 'withdrawal':
+      return l10n.msgBusinessWithdrawal;
+    default:
+      return l10n.msgTypeBusiness;
+  }
+}
+
 AppStatusTone messageTypeTone(String? type) {
   switch (type) {
     case 'device_alert':
@@ -219,6 +233,143 @@ String payoutBlockersText(AppLocalizations l10n, List<String> blockers) {
   return messages.join('；');
 }
 
+/// 按银行编码取当前语言的银行名称，字典未命中时回退后端返回的名称
+String payoutBankName(
+  List<PartnerBankDto> banks,
+  String code,
+  String fallback,
+) {
+  for (final bank in banks) {
+    if (bank.code == code) return bank.name;
+  }
+  if (fallback.trim().isNotEmpty) return fallback;
+  return code;
+}
+
+/// 收款信息变更记录的来源端
+String payoutChangeSourceLabel(AppLocalizations l10n, String? source) {
+  switch (source) {
+    case 'partner':
+      return l10n.payoutChangeSourcePartner;
+    case 'web':
+      return l10n.payoutChangeSourceWeb;
+    default:
+      return source ?? '';
+  }
+}
+
+/// 收款信息变更记录字段的展示顺序，后端 before/after 里是字段键
+const _payoutChangeLogFieldOrder = [
+  'recipient_type',
+  'recipient_name',
+  'bank_code',
+  'bank_name',
+  'account_last4',
+  'holder_name',
+  'email',
+  'has_tax_id',
+  'tax_id_last4',
+];
+
+/// 收款信息变更记录的具体变动，一行一项「字段: 变更前 → 变更后」
+List<String> payoutChangeLogLines(
+  AppLocalizations l10n,
+  PayoutChangeLogDto log, {
+  List<PartnerBankDto> banks = const [],
+}) {
+  final before = log.before ?? const <String, dynamic>{};
+  final after = log.after ?? const <String, dynamic>{};
+  final keys = <String>{...before.keys, ...after.keys}
+    ..remove('tax_id_changed');
+  // 银行编码与银行名称是同一项：优先用 bank_code 查当前语言的银行字典，
+  // 历史记录里的 bank_name 是中文快照，仅在缺少编码或字典未命中时兜底
+  if (keys.contains('bank_code')) keys.remove('bank_name');
+  final orderedKeys = [
+    ..._payoutChangeLogFieldOrder.where(keys.contains),
+    ...keys.where((key) => !_payoutChangeLogFieldOrder.contains(key)),
+  ];
+  final lines = <String>[];
+  for (final key in orderedKeys) {
+    final beforeValue = _payoutChangeLogValue(
+      l10n,
+      key,
+      before[key],
+      banks,
+      bankNameSnapshot: before['bank_name'],
+    );
+    final afterValue = _payoutChangeLogValue(
+      l10n,
+      key,
+      after[key],
+      banks,
+      bankNameSnapshot: after['bank_name'],
+    );
+    if (beforeValue != afterValue) {
+      lines.add(
+        '${_payoutChangeLogLabel(l10n, key)}: $beforeValue → $afterValue',
+      );
+    }
+  }
+  return lines.isEmpty ? [l10n.payoutChangeNoContent] : lines;
+}
+
+String _payoutChangeLogLabel(AppLocalizations l10n, String key) {
+  switch (key) {
+    case 'recipient_type':
+      return l10n.payoutRecipientType;
+    case 'recipient_name':
+      return l10n.payoutRecipientName;
+    case 'bank_code':
+    case 'bank_name':
+      return l10n.payoutBank;
+    case 'account_last4':
+      return l10n.payoutAccountNo;
+    case 'holder_name':
+      return l10n.payoutHolderName;
+    case 'email':
+      return l10n.payoutEmail;
+    case 'has_tax_id':
+      return l10n.payoutHasTaxId;
+    case 'tax_id_last4':
+      return l10n.payoutTaxId;
+    default:
+      return key;
+  }
+}
+
+String _payoutChangeLogValue(
+  AppLocalizations l10n,
+  String key,
+  Object? value,
+  List<PartnerBankDto> banks, {
+  Object? bankNameSnapshot,
+}) {
+  if (value == null) return '—';
+  if (value is String && value.trim().isEmpty) return '—';
+  switch (key) {
+    case 'recipient_type':
+      final code = value.toString();
+      if (code == 'individual') return l10n.payoutIndividual;
+      if (code == 'corporation') return l10n.payoutCorporation;
+      return code;
+    case 'has_tax_id':
+      return value == true ? l10n.payoutChangeYes : l10n.payoutChangeNo;
+    case 'account_last4':
+      return '****${value.toString()}';
+    case 'bank_code':
+      final code = value.toString();
+      for (final bank in banks) {
+        if (bank.code == code) return bank.name;
+      }
+      if (bankNameSnapshot is String && bankNameSnapshot.trim().isNotEmpty) {
+        return bankNameSnapshot;
+      }
+      return code;
+    default:
+      return value.toString();
+  }
+}
+
 String workOrderEventLabel(AppLocalizations l10n, String? eventType) {
   switch (eventType) {
     case 'created':
@@ -235,6 +386,19 @@ String workOrderEventLabel(AppLocalizations l10n, String? eventType) {
       return l10n.workOrderEventClosed;
     default:
       return eventType ?? '';
+  }
+}
+
+String workOrderSourceLabel(AppLocalizations l10n, String? source) {
+  switch (source) {
+    case 'partner_report':
+      return l10n.workOrderSourcePartnerReport;
+    case 'alarm':
+      return l10n.workOrderSourceAlarm;
+    case 'manual':
+      return l10n.workOrderSourceManual;
+    default:
+      return source ?? '';
   }
 }
 

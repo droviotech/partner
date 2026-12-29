@@ -113,4 +113,208 @@ void main() {
     );
     expect(button.onPressed, isNull);
   });
+
+  testWidgets('收款信息变更记录展示字段的中文名与前后值', (tester) async {
+    final repository = FakePayoutRepository();
+    repository.bankList = const [
+      PartnerBankDto(code: 'kbank', name: '开泰银行'),
+      PartnerBankDto(code: 'scb', name: '汇商银行'),
+    ];
+    repository.account = const PayoutAccountDto(
+      partnerId: 7,
+      registered: true,
+      recipientType: 'individual',
+      recipientName: '张三',
+      bankCode: 'kbank',
+      bankName: '开泰银行',
+      accountLast4: '2217',
+      holderName: '张三',
+      email: 'owner@example.com',
+      hasTaxId: true,
+      verifyStatus: 'verified',
+      providerActive: true,
+      providerFailureCode: '',
+      providerSyncedAt: '',
+      providerRequirements: RecipientRequirementsDto(
+        provider: 'omise',
+        requiredFields: [
+          'recipient_type',
+          'recipient_name',
+          'bank_code',
+          'account_no',
+          'holder_name',
+        ],
+        optionalFields: ['email', 'tax_id'],
+        conditionalFields: [],
+      ),
+      changeLog: [
+        PayoutChangeLogDto(
+          id: 1,
+          time: '2026-12-18T09:00:00+07:00',
+          source: 'partner',
+          operatorType: 'partner',
+          operatorName: '张三',
+          before: {
+            'recipient_type': 'individual',
+            'recipient_name': '张三',
+            'bank_code': 'kbank',
+            'bank_name': '开泰银行',
+            'account_last4': '2217',
+            'holder_name': '张三',
+            'has_tax_id': false,
+          },
+          after: {
+            'recipient_type': 'corporation',
+            'recipient_name': '张三',
+            'bank_code': 'scb',
+            'bank_name': '汇商银行',
+            'account_last4': '8899',
+            'holder_name': '张三',
+            'has_tax_id': true,
+          },
+        ),
+      ],
+      updatedAt: '',
+      updatedByName: '',
+      providerExtra: null,
+    );
+    final cubit = PayoutAccountCubit(
+      payoutRepository: repository,
+      profitRepository: FakeProfitRepository(),
+    );
+    await cubit.load();
+    addTearDown(cubit.close);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale.fromSubtags(
+          languageCode: 'zh',
+          scriptCode: 'Hans',
+        ),
+        supportedLocales: const [
+          Locale('th'),
+          Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: PayoutAccountPage(cubit: cubit),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('变更记录'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text('变更记录'), findsOneWidget);
+    expect(find.text('2026-12-18 09:00 · 张三 · 合作端'), findsOneWidget);
+    expect(find.text('收款方类型: 个人 → 企业'), findsOneWidget);
+    expect(find.text('收款银行: 开泰银行 → 汇商银行'), findsOneWidget);
+    expect(find.text('银行账号: ****2217 → ****8899'), findsOneWidget);
+    expect(find.text('已登记税号: 否 → 是'), findsOneWidget);
+    expect(find.textContaining('recipient_type'), findsNothing);
+  });
+
+  testWidgets('泰文界面按银行编码展示泰文银行名，包含历史变更记录', (tester) async {
+    final repository = FakePayoutRepository();
+    repository.bankList = const [
+      PartnerBankDto(code: 'kbank', name: 'ธนาคารกสิกรไทย'),
+      PartnerBankDto(code: 'scb', name: 'ธนาคารไทยพาณิชย์'),
+    ];
+    repository.account = const PayoutAccountDto(
+      partnerId: 7,
+      registered: true,
+      recipientType: 'individual',
+      recipientName: '张三',
+      bankCode: 'kbank',
+      bankName: 'ธนาคารกสิกรไทย',
+      accountLast4: '2217',
+      holderName: '张三',
+      email: 'owner@example.com',
+      hasTaxId: true,
+      verifyStatus: 'verified',
+      providerActive: true,
+      providerFailureCode: '',
+      providerSyncedAt: '',
+      providerRequirements: RecipientRequirementsDto(
+        provider: 'omise',
+        requiredFields: [
+          'recipient_type',
+          'recipient_name',
+          'bank_code',
+          'account_no',
+          'holder_name',
+        ],
+        optionalFields: ['email', 'tax_id'],
+        conditionalFields: [],
+      ),
+      changeLog: [
+        PayoutChangeLogDto(
+          id: 1,
+          time: '2026-12-18T09:00:00+07:00',
+          source: 'partner',
+          operatorType: 'partner',
+          operatorName: '张三',
+          before: {
+            'recipient_type': 'individual',
+            'recipient_name': '张三',
+            'bank_code': 'kbank',
+            'bank_name': '开泰银行',
+            'account_last4': '2217',
+            'holder_name': '张三',
+            'has_tax_id': false,
+          },
+          after: {
+            'recipient_type': 'corporation',
+            'recipient_name': '张三',
+            'bank_code': 'scb',
+            'bank_name': '汇商银行',
+            'account_last4': '8899',
+            'holder_name': '张三',
+            'has_tax_id': true,
+          },
+        ),
+      ],
+      updatedAt: '',
+      updatedByName: '',
+      providerExtra: null,
+    );
+    final cubit = PayoutAccountCubit(
+      payoutRepository: repository,
+      profitRepository: FakeProfitRepository(),
+    );
+    await cubit.load();
+    addTearDown(cubit.close);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('th'),
+        supportedLocales: const [
+          Locale('th'),
+          Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: PayoutAccountPage(cubit: cubit),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('ธนาคารกสิกรไทย · ••••2217'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('ประวัติการเปลี่ยนแปลง'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text('ประวัติการเปลี่ยนแปลง'), findsOneWidget);
+    expect(find.text('2026-12-18 09:00 · 张三 · แอปพาร์ทเนอร์'), findsOneWidget);
+    expect(
+      find.text('ธนาคาร: ธนาคารกสิกรไทย → ธนาคารไทยพาณิชย์'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('开泰银行'), findsNothing);
+    expect(find.textContaining('汇商银行'), findsNothing);
+  });
 }

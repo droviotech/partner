@@ -21,6 +21,8 @@ class ICCardCheckoutState {
     this.syncing = false,
     this.remainingSeconds = 300,
     this.error,
+    this.errorMaxCents,
+    this.cardDisabled = false,
     this.channels = const [],
     this.loadingChannels = false,
     this.channelsError,
@@ -35,6 +37,12 @@ class ICCardCheckoutState {
   final bool syncing;
   final int remainingSeconds;
   final String? error;
+
+  /// 下单被后端以金额超限拒绝时，后端返回的最新单笔上限（萨当）
+  final int? errorMaxCents;
+
+  /// 进入或恢复收银台时复核卡状态：卡已停用则阻止继续支付
+  final bool cardDisabled;
   final List<String> channels;
   final bool loadingChannels;
   final String? channelsError;
@@ -48,6 +56,9 @@ class ICCardCheckoutState {
     int? remainingSeconds,
     String? error,
     bool clearError = false,
+    int? errorMaxCents,
+    bool clearErrorMaxCents = false,
+    bool? cardDisabled,
     List<String>? channels,
     bool? loadingChannels,
     String? channelsError,
@@ -62,6 +73,10 @@ class ICCardCheckoutState {
     syncing: syncing ?? this.syncing,
     remainingSeconds: remainingSeconds ?? this.remainingSeconds,
     error: clearError ? null : error ?? this.error,
+    errorMaxCents: clearErrorMaxCents
+        ? null
+        : errorMaxCents ?? this.errorMaxCents,
+    cardDisabled: cardDisabled ?? this.cardDisabled,
     channels: channels ?? this.channels,
     loadingChannels: loadingChannels ?? this.loadingChannels,
     channelsError: clearChannelsError
@@ -92,6 +107,21 @@ class ICCardCheckoutCubit extends SafeCubit<ICCardCheckoutState> {
     emit(ICCardCheckoutState(cardNo: cardNo, amountCents: amountCents));
     _startTicker();
     unawaited(loadChannels());
+    unawaited(checkCard());
+  }
+
+  /// 复核卡状态：管理员在确认支付前停用卡时，收银台不展示支付渠道并提示不可充值。
+  Future<void> checkCard() async {
+    if (state.cardNo.isEmpty) return;
+    try {
+      final card = await _repository.queryCard(state.cardNo);
+      if (!card.canRecharge) {
+        pausePolling();
+        emit(state.copyWith(cardDisabled: true));
+      }
+    } on ApiException {
+      // 查询失败不阻断收银台，下单时后端会再次校验卡状态
+    }
   }
 
   Future<void> loadChannels() async {
@@ -145,6 +175,7 @@ class ICCardCheckoutCubit extends SafeCubit<ICCardCheckoutState> {
         status: CheckoutStatus.idle,
         submitting: false,
         clearError: true,
+        clearErrorMaxCents: true,
       ),
     );
   }
@@ -161,7 +192,13 @@ class ICCardCheckoutCubit extends SafeCubit<ICCardCheckoutState> {
       _pendingKey = generateIdempotencyKey();
       _pendingSignature = signature;
     }
-    emit(state.copyWith(submitting: true, clearError: true));
+    emit(
+      state.copyWith(
+        submitting: true,
+        clearError: true,
+        clearErrorMaxCents: true,
+      ),
+    );
     try {
       final order = await _repository.createRechargeOrder(
         cardNo: state.cardNo,
@@ -190,7 +227,18 @@ class ICCardCheckoutCubit extends SafeCubit<ICCardCheckoutState> {
         _pendingKey = null;
         _pendingSignature = null;
       }
-      emit(state.copyWith(submitting: false, error: e.code ?? e.type.name));
+      int? maxCents;
+      final rawMax = e.details?['max_cents'];
+      if (rawMax is num) maxCents = rawMax.toInt();
+      if (e.code == 'ICCARD_DISABLED') pausePolling();
+      emit(
+        state.copyWith(
+          submitting: false,
+          error: e.code ?? e.type.name,
+          errorMaxCents: maxCents,
+          cardDisabled: e.code == 'ICCARD_DISABLED' ? true : null,
+        ),
+      );
       return null;
     }
   }
@@ -224,6 +272,9 @@ class ICCardCheckoutCubit extends SafeCubit<ICCardCheckoutState> {
     }
     final expires = parseBangkokInstant(order.expiresAt);
     if (expires == null) return;
+    // 以服务端订单的实际有效期为准（下单时间 + business.pay_timeout），
+    // 进入收银台的 5 分钟默认倒计时只是未下单时的占位
+    _deadline = expires;
     final remaining = expires.difference(DateTime.now().toUtc()).inSeconds;
     if (remaining <= 0) {
       _timer?.cancel();
@@ -231,9 +282,7 @@ class ICCardCheckoutCubit extends SafeCubit<ICCardCheckoutState> {
       unawaited(_timeout());
       return;
     }
-    if (remaining < state.remainingSeconds) {
-      emit(state.copyWith(remainingSeconds: remaining));
-    }
+    emit(state.copyWith(remainingSeconds: remaining));
   }
 
   void refreshCountdown() {
@@ -321,6 +370,9 @@ class ICCardCheckoutCubit extends SafeCubit<ICCardCheckoutState> {
       emit(
         state.copyWith(order: merged, status: resolvedStatus, syncing: false),
       );
+      if (resolvedStatus == CheckoutStatus.pending) {
+        _syncCountdownWithOrder(merged);
+      }
     } on ApiException catch (e) {
       emit(state.copyWith(syncing: false, error: e.code ?? e.type.name));
     }

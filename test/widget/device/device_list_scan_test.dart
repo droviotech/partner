@@ -96,6 +96,8 @@ class _NoopPushTokenSync implements PushTokenSync {
 
 class _RecordingDeviceRepository implements DeviceRepository {
   final List<String?> keywords = [];
+  String? lastNetworkStatus;
+  bool? lastAbnormal;
 
   @override
   Future<PageResult<PartnerDeviceDto>> listDevices({
@@ -103,9 +105,12 @@ class _RecordingDeviceRepository implements DeviceRepository {
     String? ownership,
     String? networkStatus,
     String? runStatus,
+    bool? abnormal,
     int page = 1,
     int pageSize = 20,
   }) async {
+    lastNetworkStatus = networkStatus;
+    lastAbnormal = abnormal;
     keywords.add(keyword);
     return const PageResult(
       items: [

@@ -58,6 +58,10 @@
   "homeWithdrawable": "ยอดถอนได้",
   "homeSettled": "ชำระแล้ว",
   "homeDevices": "อุปกรณ์ในความดูแล",
+  "homeOnlineDevices": "อุปกรณ์ออนไลน์",
+  "homeOfflineDevices": "อุปกรณ์ออฟไลน์",
+  "homeAbnormalDevices": "อุปกรณ์ผิดปกติ",
+  "deviceFilterAbnormal": "ผิดปกติ",
   "homeMonthOrders": "คำสั่งซื้อเดือนนี้",
   "homeMaintenance": "อยู่ระหว่างซ่อมบำรุง",
   "homeQuickOrders": "คำสั่งซื้อน้ำ",
@@ -343,6 +347,11 @@
   "payoutHolderMismatchMessage": "ชื่อบัญชีกับชื่อผู้รับเงินไม่ตรงกัน อาจทำให้ธนาคารตรวจสอบไม่ผ่าน ยืนยันบันทึกต่อ?",
   "payoutConditionalFields": "ข้อมูลเพิ่มเติม",
   "payoutChangeLog": "ประวัติการเปลี่ยนแปลง",
+  "payoutChangeSourcePartner": "แอปพาร์ทเนอร์",
+  "payoutChangeSourceWeb": "แพลตฟอร์ม",
+  "payoutChangeNoContent": "ไม่มีการเปลี่ยนแปลงข้อมูล",
+  "payoutChangeYes": "ใช่",
+  "payoutChangeNo": "ไม่ใช่",
   "payoutVerifyFailedHint": "กรุณาตรวจสอบข้อมูลบัญชีรับเงินและบันทึกใหม่",
   "payoutNotActiveHint": "บัญชีรับเงินรอการตรวจสอบจากแพลตฟอร์มและธนาคาร",
   "payoutBlockerRecipientMissing": "บัญชีรับเงินยังไม่ถูกซิงค์ กรุณาลองใหม่ภายหลัง",
@@ -396,6 +405,39 @@
   "changePasswordIncorrect": "รหัสผ่านปัจจุบันไม่ถูกต้อง",
   "changePasswordFailed": "เปลี่ยนรหัสผ่านไม่สำเร็จ กรุณาลองใหม่ภายหลัง",
   "changePasswordTooManyAttempts": "ลองบ่อยเกินไป กรุณาลองใหม่ภายหลัง",
-  "passwordChangedRelogin": "เปลี่ยนรหัสผ่านแล้ว กรุณาเข้าสู่ระบบใหม่"
+  "passwordChangedRelogin": "เปลี่ยนรหัสผ่านแล้ว กรุณาเข้าสู่ระบบใหม่",
+  "deviceRegion": "ตำแหน่ง",
+  "deviceAddress": "ที่อยู่โดยละเอียด",
+  "workOrderSource": "ที่มา",
+  "workOrderSourcePartnerReport": "เจ้าของแจ้งซ่อม",
+  "workOrderSourceAlarm": "อุปกรณ์แจ้งเตือน",
+  "workOrderSourceManual": "สร้างโดยเจ้าหน้าที่",
+  "workOrderCall": "โทรออก",
+  "repairCancelNotAllowed": "งานซ่อมเข้าสู่การดำเนินการแล้ว",
+  "repairPhotoCount": "เพิ่มแล้ว {count}/5 รูป",
+  "@repairPhotoCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "icCardNoRequired": "กรุณากรอกเลขบัตร",
+  "icCardOverLimit": "จำนวนเงินเติมต่อครั้งต้องไม่เกิน {amount}",
+  "@icCardOverLimit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "icCardEstimatedBalance": "ยอดคงเหลือหลังเติมเงิน",
+  "icCardCannotRecharge": "บัตรนี้ไม่สามารถเติมเงินได้ในสถานะปัจจุบัน",
+  "checkoutRetry": "ลองใหม่",
+  "checkoutReturnToQuery": "กลับไปค้นหา",
+  "checkoutPayFailedHint": "เกิดข้อผิดพลาดระหว่างชำระเงิน กรุณาลองใหม่",
+  "msgBusinessDevice": "ความเป็นเจ้าของอุปกรณ์",
+  "msgBusinessProfit": "บิลส่วนแบ่งกำไร",
+  "msgBusinessWithdrawal": "การถอนเงิน"
 
 }

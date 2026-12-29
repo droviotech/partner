@@ -164,6 +164,18 @@ class AppLocalizationsTh extends AppLocalizations {
   String get homeDevices => 'อุปกรณ์ในความดูแล';
 
   @override
+  String get homeOnlineDevices => 'อุปกรณ์ออนไลน์';
+
+  @override
+  String get homeOfflineDevices => 'อุปกรณ์ออฟไลน์';
+
+  @override
+  String get homeAbnormalDevices => 'อุปกรณ์ผิดปกติ';
+
+  @override
+  String get deviceFilterAbnormal => 'ผิดปกติ';
+
+  @override
   String get homeMonthOrders => 'คำสั่งซื้อเดือนนี้';
 
   @override
@@ -884,6 +896,21 @@ class AppLocalizationsTh extends AppLocalizations {
   String get payoutChangeLog => 'ประวัติการเปลี่ยนแปลง';
 
   @override
+  String get payoutChangeSourcePartner => 'แอปพาร์ทเนอร์';
+
+  @override
+  String get payoutChangeSourceWeb => 'แพลตฟอร์ม';
+
+  @override
+  String get payoutChangeNoContent => 'ไม่มีการเปลี่ยนแปลงข้อมูล';
+
+  @override
+  String get payoutChangeYes => 'ใช่';
+
+  @override
+  String get payoutChangeNo => 'ไม่ใช่';
+
+  @override
   String get payoutVerifyFailedHint =>
       'กรุณาตรวจสอบข้อมูลบัญชีรับเงินและบันทึกใหม่';
 
@@ -1054,4 +1081,67 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get passwordChangedRelogin =>
       'เปลี่ยนรหัสผ่านแล้ว กรุณาเข้าสู่ระบบใหม่';
+
+  @override
+  String get deviceRegion => 'ตำแหน่ง';
+
+  @override
+  String get deviceAddress => 'ที่อยู่โดยละเอียด';
+
+  @override
+  String get workOrderSource => 'ที่มา';
+
+  @override
+  String get workOrderSourcePartnerReport => 'เจ้าของแจ้งซ่อม';
+
+  @override
+  String get workOrderSourceAlarm => 'อุปกรณ์แจ้งเตือน';
+
+  @override
+  String get workOrderSourceManual => 'สร้างโดยเจ้าหน้าที่';
+
+  @override
+  String get workOrderCall => 'โทรออก';
+
+  @override
+  String get repairCancelNotAllowed => 'งานซ่อมเข้าสู่การดำเนินการแล้ว';
+
+  @override
+  String repairPhotoCount(String count) {
+    return 'เพิ่มแล้ว $count/5 รูป';
+  }
+
+  @override
+  String get icCardNoRequired => 'กรุณากรอกเลขบัตร';
+
+  @override
+  String icCardOverLimit(String amount) {
+    return 'จำนวนเงินเติมต่อครั้งต้องไม่เกิน $amount';
+  }
+
+  @override
+  String get icCardEstimatedBalance => 'ยอดคงเหลือหลังเติมเงิน';
+
+  @override
+  String get icCardCannotRecharge =>
+      'บัตรนี้ไม่สามารถเติมเงินได้ในสถานะปัจจุบัน';
+
+  @override
+  String get checkoutRetry => 'ลองใหม่';
+
+  @override
+  String get checkoutReturnToQuery => 'กลับไปค้นหา';
+
+  @override
+  String get checkoutPayFailedHint =>
+      'เกิดข้อผิดพลาดระหว่างชำระเงิน กรุณาลองใหม่';
+
+  @override
+  String get msgBusinessDevice => 'ความเป็นเจ้าของอุปกรณ์';
+
+  @override
+  String get msgBusinessProfit => 'บิลส่วนแบ่งกำไร';
+
+  @override
+  String get msgBusinessWithdrawal => 'การถอนเงิน';
 }

@@ -35,6 +35,19 @@ class ICCardPaymentResultPage extends StatelessWidget {
     }
   }
 
+  void _retry(BuildContext context) {
+    final router = GoRouter.maybeOf(context);
+    if (router == null) {
+      _back(context);
+      return;
+    }
+    final target = Uri(
+      path: '/ic-card/checkout',
+      queryParameters: {'card': cardNo, 'amount': '$amountCents'},
+    ).toString();
+    context.pushReplacement(target);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -63,6 +76,16 @@ class ICCardPaymentResultPage extends StatelessWidget {
                     color: color,
                   ),
                 ),
+                if (!paid) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l10n.checkoutPayFailedHint,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.xl),
                 AppInfoRow(label: l10n.icCardNo, value: cardNo),
                 AppInfoRow(
@@ -83,7 +106,19 @@ class ICCardPaymentResultPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          AppPrimaryButton(label: l10n.back, onPressed: () => _back(context)),
+          if (!paid) ...[
+            AppPrimaryButton(
+              key: const ValueKey('checkout-result-retry'),
+              label: l10n.checkoutRetry,
+              onPressed: () => _retry(context),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            TextButton(
+              onPressed: () => _back(context),
+              child: Text(l10n.checkoutReturnToQuery),
+            ),
+          ] else
+            AppPrimaryButton(label: l10n.back, onPressed: () => _back(context)),
         ],
       ),
     );

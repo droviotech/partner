@@ -138,6 +138,13 @@ class _MessageDetailBody extends StatelessWidget {
               label: messageTypeLabel(l10n, detail.type),
               tone: messageTypeTone(detail.type),
             ),
+            if (detail.type == 'business' && detail.relatedType.isNotEmpty) ...[
+              const SizedBox(width: AppSpacing.xs),
+              AppStatusChip(
+                label: businessMessageSubtypeLabel(l10n, detail.relatedType),
+                tone: AppStatusTone.info,
+              ),
+            ],
             const SizedBox(width: AppSpacing.sm),
             Text(
               formatBangkokDateTimeString(detail.publishedAt),

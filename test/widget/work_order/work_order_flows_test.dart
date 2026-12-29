@@ -74,11 +74,10 @@ void main() {
     expect(find.byIcon(Icons.devices_outlined), findsNothing);
   });
 
-  testWidgets('提交成功后返回上一页并回传成功结果', (tester) async {
+  testWidgets('提交成功后进入新工单详情', (tester) async {
     final cubit = await _createFormCubit();
     addTearDown(cubit.close);
     final media = _RecordingMediaGateway();
-    bool? created;
 
     final router = GoRouter(
       initialLocation: '/',
@@ -88,9 +87,7 @@ void main() {
           builder: (context, state) => Scaffold(
             body: Builder(
               builder: (context) => TextButton(
-                onPressed: () async {
-                  created = await context.push<bool>('/repair/create');
-                },
+                onPressed: () => context.push('/repair/create'),
                 child: const Text('打开发起报修'),
               ),
             ),
@@ -100,6 +97,11 @@ void main() {
           path: '/repair/create',
           builder: (context, state) =>
               WorkOrderCreatePage(cubit: cubit, mediaGateway: media),
+        ),
+        GoRoute(
+          path: '/repair/:orderNo',
+          builder: (context, state) =>
+              Scaffold(body: Text('工单详情 ${state.pathParameters['orderNo']}')),
         ),
       ],
     );
@@ -142,7 +144,6 @@ void main() {
     await tester.tap(find.text('确认'));
     await tester.pumpAndSettle();
 
-    expect(find.text('打开发起报修'), findsOneWidget);
-    expect(created, isTrue);
+    expect(find.text('工单详情 WO-20261221-001'), findsOneWidget);
   });
 }

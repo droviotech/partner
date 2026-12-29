@@ -77,6 +77,20 @@ class _WorkOrderCreateViewState extends State<_WorkOrderCreateView> {
     super.dispose();
   }
 
+  void _previewPhoto(BuildContext context, int index) {
+    final photos = context.read<WorkOrderFormCubit>().state.photos;
+    if (photos.isEmpty) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AppPhotoGalleryPage(
+          photos: photos.map((photo) => photo.path).toList(growable: false),
+          initialIndex: index,
+          isLocalFile: true,
+        ),
+      ),
+    );
+  }
+
   Future<void> _addPhoto() async {
     final path = await widget.mediaGateway.pickPhoto(
       source: MediaSource.camera,
@@ -143,7 +157,9 @@ class _WorkOrderCreateViewState extends State<_WorkOrderCreateView> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(l10n.repairSubmitted)));
-      if (context.canPop()) {
+      if (created.no.isNotEmpty) {
+        context.pushReplacement('/repair/${created.no}');
+      } else if (context.canPop()) {
         context.pop(true);
       } else {
         context.go('/repair');
@@ -249,7 +265,8 @@ class _WorkOrderCreateViewState extends State<_WorkOrderCreateView> {
               const SizedBox(height: AppSpacing.lg),
               AppFormField(
                 label: l10n.repairPhotos,
-                helperText: l10n.repairPhotosHint,
+                helperText:
+                    '${l10n.repairPhotosHint} · ${l10n.repairPhotoCount('${state.photos.length}')}',
                 child: Wrap(
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
@@ -257,6 +274,7 @@ class _WorkOrderCreateViewState extends State<_WorkOrderCreateView> {
                     for (var i = 0; i < state.photos.length; i++)
                       _PhotoTile(
                         photo: state.photos[i],
+                        onTap: () => _previewPhoto(context, i),
                         onRemove: () =>
                             context.read<WorkOrderFormCubit>().removePhoto(i),
                         onRetry: () =>
@@ -300,11 +318,13 @@ class _WorkOrderCreateViewState extends State<_WorkOrderCreateView> {
 class _PhotoTile extends StatelessWidget {
   const _PhotoTile({
     required this.photo,
+    required this.onTap,
     required this.onRemove,
     required this.onRetry,
   });
 
   final WorkOrderPhoto photo;
+  final VoidCallback onTap;
   final VoidCallback onRemove;
   final VoidCallback onRetry;
 
@@ -315,18 +335,22 @@ class _PhotoTile extends StatelessWidget {
       height: 84,
       child: Stack(
         children: [
-          ClipRRect(
+          InkWell(
+            onTap: onTap,
             borderRadius: BorderRadius.circular(8),
-            child: Image.file(
-              File(photo.path),
-              width: 84,
-              height: 84,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => Container(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.file(
+                File(photo.path),
                 width: 84,
                 height: 84,
-                color: AppColors.surfaceMuted,
-                child: const Icon(Icons.image_outlined),
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => Container(
+                  width: 84,
+                  height: 84,
+                  color: AppColors.surfaceMuted,
+                  child: const Icon(Icons.image_outlined),
+                ),
               ),
             ),
           ),

@@ -14,11 +14,13 @@ import 'package:partner/core/database/app_database.dart';
 import 'package:partner/core/database/identity_cache_store.dart';
 import 'package:partner/core/native/media_gateway.dart';
 import 'package:partner/core/native/push_token_sync.dart';
+import 'package:partner/core/widgets/widgets.dart';
 import 'package:partner/features/auth/application/auth_cubit.dart';
 import 'package:partner/features/auth/presentation/login_page.dart';
 import 'package:partner/features/device/application/device_detail_cubit.dart';
 import 'package:partner/features/device/application/device_list_cubit.dart';
 import 'package:partner/features/device/presentation/device_detail_page.dart';
+import 'package:partner/features/device/presentation/device_list_page.dart';
 import 'package:partner/features/home/application/home_cubit.dart';
 import 'package:partner/features/home/presentation/home_page.dart';
 import 'package:partner/features/ic_card/application/ic_card_checkout_cubit.dart';
@@ -272,6 +274,28 @@ void main() {
     appRouter.dispose();
   });
 
+  testWidgets('泰文首页快捷入口在窄屏与放大字号下不溢出', (tester) async {
+    tester.view.physicalSize = const Size(360, 796);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+    });
+
+    final appRouter = await pumpApp(
+      tester,
+      authenticated: true,
+      locale: const Locale('th'),
+    );
+
+    expect(find.text('คำสั่งซื้อน้ำ'), findsOneWidget);
+    expect(find.text('รายการงานซ่อม'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    appRouter.dispose();
+  });
+
   testWidgets('底栏只在四个一级 Tab 显示', (tester) async {
     final appRouter = await pumpApp(tester, authenticated: true);
     expect(find.byType(NavigationBar), findsOneWidget);
@@ -341,6 +365,11 @@ void main() {
     expect(find.text('今日打水'), findsOneWidget);
     expect(find.text('฿156.75'), findsOneWidget);
     expect(find.text('125 L'), findsOneWidget);
+    expect(find.text('在线设备'), findsOneWidget);
+    expect(find.text('离线设备'), findsOneWidget);
+    expect(find.text('异常设备'), findsOneWidget);
+    expect(find.text('本月订单'), findsNothing);
+    expect(find.text('维护中'), findsNothing);
     expect(find.textContaining('结算中，点击查看'), findsNothing);
     expect(find.text('发起报修'), findsNothing);
     expect(find.text('工单列表'), findsOneWidget);
@@ -378,6 +407,47 @@ void main() {
     appRouter.dispose();
   });
 
+  testWidgets('首页设备统计点击后跳到设备列表并应用对应筛选', (tester) async {
+    final appRouter = await pumpApp(
+      tester,
+      authenticated: true,
+      locale: const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+    );
+
+    await tester.tap(find.text('在线设备'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DeviceListPage), findsOneWidget);
+    expect(deviceRepository.lastNetworkStatus, 'online');
+    expect(deviceRepository.lastAbnormal, isNull);
+
+    await tester.tap(find.byIcon(Icons.home_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('离线设备'));
+    await tester.pumpAndSettle();
+    expect(deviceRepository.lastNetworkStatus, 'offline');
+    expect(deviceRepository.lastAbnormal, isNull);
+
+    await tester.tap(find.byIcon(Icons.home_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('异常设备'));
+    await tester.pumpAndSettle();
+    expect(deviceRepository.lastNetworkStatus, isNull);
+    expect(deviceRepository.lastAbnormal, isTrue);
+
+    // 设备列表内的筛选 Tab 也可以切换筛选
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppSegmentedTabs<String>),
+        matching: find.text('在线'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(deviceRepository.lastNetworkStatus, 'online');
+    expect(deviceRepository.lastAbnormal, isNull);
+
+    appRouter.dispose();
+  });
+
   testWidgets('设备列表移除归属筛选与租赁标签，状态在右上角且售水量行内展示', (tester) async {
     final appRouter = await pumpApp(
       tester,
@@ -390,11 +460,15 @@ void main() {
     expect(find.text('全部归属'), findsNothing);
     expect(find.text('租赁'), findsNothing);
     expect(find.byIcon(Icons.qr_code_scanner), findsOneWidget);
-    expect(find.text('在线'), findsOneWidget);
+    final onlineChip = find.descendant(
+      of: find.byType(AppStatusChip),
+      matching: find.text('在线'),
+    );
+    expect(onlineChip, findsOneWidget);
     expect(find.text('待机'), findsOneWidget);
 
     final nameTop = tester.getTopLeft(find.text('演示设备')).dy;
-    expect(tester.getTopLeft(find.text('在线')).dy, closeTo(nameTop, 8));
+    expect(tester.getTopLeft(onlineChip).dy, closeTo(nameTop, 8));
     expect(tester.getTopLeft(find.text('待机')).dy, closeTo(nameTop, 8));
 
     final todayLabelTop = tester.getTopLeft(find.text('今日售水')).dy;
@@ -444,6 +518,27 @@ void main() {
     expect(find.text('高'), findsOneWidget);
     expect(find.text('TDS'), findsOneWidget);
     expect(find.text('12 ppm'), findsOneWidget);
+
+    deviceRepository.detail = PartnerDeviceDetailDto(
+      device: deviceRepository.devices.first,
+      recentOrders: const [
+        PartnerWaterOrderBriefDto(
+          orderNo: 'DR-1',
+          waterType: 'pure',
+          actualVolumeMl: 1000,
+          totalCents: 1500,
+          profitAmountCents: 225,
+          completedAt: '2026-12-20T03:00:00Z',
+        ),
+      ],
+      workOrders: const [],
+      waterLevel: 'high',
+      waterLevelMl: 85000,
+      tdsPure: 25,
+    );
+    await tester.fling(find.byType(ListView).first, const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('25 ppm'), findsOneWidget);
 
     await tester.drag(find.byType(ListView).first, const Offset(0, -500));
     await tester.pumpAndSettle();

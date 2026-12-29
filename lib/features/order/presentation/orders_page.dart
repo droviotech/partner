@@ -16,9 +16,10 @@ import 'package:partner/features/order/application/order_list_state.dart';
 import 'package:partner/l10n/generated/app_localizations.dart';
 
 class OrdersPage extends StatelessWidget {
-  const OrdersPage({super.key, this.deviceSn, this.cubit});
+  const OrdersPage({super.key, this.deviceSn, this.initialDate, this.cubit});
 
   final String? deviceSn;
+  final String? initialDate;
   final OrderListCubit? cubit;
 
   @override
@@ -31,7 +32,9 @@ class OrdersPage extends StatelessWidget {
       );
     }
     return BlocProvider(
-      create: (_) => getIt<OrderListCubit>()..init(deviceSn: deviceSn),
+      create: (_) =>
+          getIt<OrderListCubit>()
+            ..init(deviceSn: deviceSn, initialDate: initialDate),
       child: _OrdersView(initialKeyword: deviceSn),
     );
   }

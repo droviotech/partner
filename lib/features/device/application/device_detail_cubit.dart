@@ -29,4 +29,17 @@ class DeviceDetailCubit extends SafeCubit<DeviceDetailState> {
       emit(DeviceDetailState(error: e.code ?? e.type.name));
     }
   }
+
+  /// 下拉刷新：保留当前详情，按最新数据覆盖
+  Future<void> refresh(int id) async {
+    final current = state.detail;
+    if (current == null) return load(id);
+    emit(DeviceDetailState(detail: current, loading: true));
+    try {
+      final detail = await _repository.deviceDetail(id);
+      emit(DeviceDetailState(detail: detail));
+    } on ApiException catch (_) {
+      emit(DeviceDetailState(detail: current));
+    }
+  }
 }

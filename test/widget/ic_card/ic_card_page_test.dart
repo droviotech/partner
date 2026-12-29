@@ -167,7 +167,8 @@ void main() {
     await tester.tap(find.text('返回'));
     await tester.pumpAndSettle();
 
-    expect(repository.queryCalls, 2);
+    // 1 次收银台复核卡状态 + 1 次查询页查询 + 1 次返回查询页刷新
+    expect(repository.queryCalls, 3);
     expect(find.text('฿150'), findsOneWidget);
   });
 }

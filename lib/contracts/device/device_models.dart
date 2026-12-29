@@ -101,11 +101,70 @@ class PartnerWorkOrderBriefDto {
       );
 }
 
+class PartnerRegionNodeDto {
+  const PartnerRegionNodeDto({
+    required this.name,
+    required this.nameTh,
+    required this.nameEn,
+  });
+
+  final String name;
+  final String nameTh;
+  final String nameEn;
+
+  String localized(bool thai) {
+    if (thai && nameTh.trim().isNotEmpty) return nameTh.trim();
+    if (name.trim().isNotEmpty) return name.trim();
+    return nameEn.trim();
+  }
+
+  factory PartnerRegionNodeDto.fromJson(Map<String, dynamic> json) =>
+      PartnerRegionNodeDto(
+        name: asString(json['name']),
+        nameTh: asString(json['name_th']),
+        nameEn: asString(json['name_en']),
+      );
+}
+
+/// 设备所在地区的完整区划路径（省/市/县），用于本地化展示
+class PartnerRegionPathDto {
+  const PartnerRegionPathDto({this.province, this.city, this.district});
+
+  final PartnerRegionNodeDto? province;
+  final PartnerRegionNodeDto? city;
+  final PartnerRegionNodeDto? district;
+
+  String localizedLabel(bool thai) {
+    final parts = <String>[
+      for (final node in [province, city, district])
+        if (node != null) node.localized(thai),
+    ].where((part) => part.isNotEmpty).toList(growable: false);
+    return parts.join(' / ');
+  }
+
+  factory PartnerRegionPathDto.fromJson(Map<String, dynamic> json) {
+    PartnerRegionNodeDto? parse(String key) {
+      final node = asMap(json[key]);
+      if (node == null) return null;
+      return PartnerRegionNodeDto.fromJson(node);
+    }
+
+    return PartnerRegionPathDto(
+      province: parse('province'),
+      city: parse('city'),
+      district: parse('district'),
+    );
+  }
+}
+
 class PartnerDeviceDetailDto {
   const PartnerDeviceDetailDto({
     required this.device,
     required this.recentOrders,
     required this.workOrders,
+    this.ownerName = '',
+    this.inUse = true,
+    this.regionPath,
     this.waterLevel,
     this.waterLevelMl = 0,
     this.tdsRaw,
@@ -117,6 +176,9 @@ class PartnerDeviceDetailDto {
   final PartnerDeviceDto device;
   final List<PartnerWaterOrderBriefDto> recentOrders;
   final List<PartnerWorkOrderBriefDto> workOrders;
+  final String ownerName;
+  final bool inUse;
+  final PartnerRegionPathDto? regionPath;
   final String? waterLevel;
   final int waterLevelMl;
   final int? tdsRaw;
@@ -124,20 +186,27 @@ class PartnerDeviceDetailDto {
   final int? tdsMineral;
   final int? tdsTank;
 
-  factory PartnerDeviceDetailDto.fromJson(Map<String, dynamic> json) =>
-      PartnerDeviceDetailDto(
-        device: PartnerDeviceDto.fromJson(json),
-        recentOrders: asMapList(
-          json['recent_orders'],
-        ).map(PartnerWaterOrderBriefDto.fromJson).toList(growable: false),
-        workOrders: asMapList(
-          json['work_orders'],
-        ).map(PartnerWorkOrderBriefDto.fromJson).toList(growable: false),
-        waterLevel: asNullableString(json['water_level']),
-        waterLevelMl: asInt(json['water_level_ml']),
-        tdsRaw: asNullableInt(json['tds_raw']),
-        tdsPure: asNullableInt(json['tds_pure']),
-        tdsMineral: asNullableInt(json['tds_mineral']),
-        tdsTank: asNullableInt(json['tds_tank']),
-      );
+  factory PartnerDeviceDetailDto.fromJson(Map<String, dynamic> json) {
+    final regionPathJson = asMap(json['region_path']);
+    return PartnerDeviceDetailDto(
+      device: PartnerDeviceDto.fromJson(json),
+      recentOrders: asMapList(
+        json['recent_orders'],
+      ).map(PartnerWaterOrderBriefDto.fromJson).toList(growable: false),
+      workOrders: asMapList(
+        json['work_orders'],
+      ).map(PartnerWorkOrderBriefDto.fromJson).toList(growable: false),
+      ownerName: asString(json['owner_name']),
+      inUse: json['in_use'] == null ? true : asBool(json['in_use']),
+      regionPath: regionPathJson == null
+          ? null
+          : PartnerRegionPathDto.fromJson(regionPathJson),
+      waterLevel: asNullableString(json['water_level']),
+      waterLevelMl: asInt(json['water_level_ml']),
+      tdsRaw: asNullableInt(json['tds_raw']),
+      tdsPure: asNullableInt(json['tds_pure']),
+      tdsMineral: asNullableInt(json['tds_mineral']),
+      tdsTank: asNullableInt(json['tds_tank']),
+    );
+  }
 }

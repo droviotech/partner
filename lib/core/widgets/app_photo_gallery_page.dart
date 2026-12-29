@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -7,10 +9,14 @@ class AppPhotoGalleryPage extends StatefulWidget {
     super.key,
     required this.photos,
     this.initialIndex = 0,
+    this.isLocalFile = false,
   });
 
   final List<String> photos;
   final int initialIndex;
+
+  /// 为真时 photos 是本地文件路径（报修表单拍照预览），否则按网络地址加载
+  final bool isLocalFile;
 
   @override
   State<AppPhotoGalleryPage> createState() => _AppPhotoGalleryPageState();
@@ -136,31 +142,43 @@ class _AppPhotoGalleryPageState extends State<AppPhotoGalleryPage> {
         panEnabled: _zoomed[index],
         boundaryMargin: const EdgeInsets.all(48),
         child: Center(
-          child: Image.network(
-            widget.photos[index],
-            fit: BoxFit.contain,
-            width: double.infinity,
-            height: double.infinity,
-            loadingBuilder: (context, child, progress) {
-              if (progress == null) {
-                return child;
-              }
-              final total = progress.expectedTotalBytes;
-              return Center(
-                child: CircularProgressIndicator(
-                  value: total == null
-                      ? null
-                      : progress.cumulativeBytesLoaded / total,
-                  color: Colors.white,
+          child: widget.isLocalFile
+              ? Image.file(
+                  File(widget.photos[index]),
+                  fit: BoxFit.contain,
+                  width: double.infinity,
+                  height: double.infinity,
+                  errorBuilder: (_, _, _) => const Icon(
+                    Icons.broken_image_outlined,
+                    color: Colors.white54,
+                    size: 56,
+                  ),
+                )
+              : Image.network(
+                  widget.photos[index],
+                  fit: BoxFit.contain,
+                  width: double.infinity,
+                  height: double.infinity,
+                  loadingBuilder: (context, child, progress) {
+                    if (progress == null) {
+                      return child;
+                    }
+                    final total = progress.expectedTotalBytes;
+                    return Center(
+                      child: CircularProgressIndicator(
+                        value: total == null
+                            ? null
+                            : progress.cumulativeBytesLoaded / total,
+                        color: Colors.white,
+                      ),
+                    );
+                  },
+                  errorBuilder: (_, _, _) => const Icon(
+                    Icons.broken_image_outlined,
+                    color: Colors.white54,
+                    size: 56,
+                  ),
                 ),
-              );
-            },
-            errorBuilder: (_, _, _) => const Icon(
-              Icons.broken_image_outlined,
-              color: Colors.white54,
-              size: 56,
-            ),
-          ),
         ),
       ),
     );

@@ -12,24 +12,62 @@ import 'package:partner/features/device/application/device_list_cubit.dart';
 import 'package:partner/features/device/application/device_list_state.dart';
 import 'package:partner/l10n/generated/app_localizations.dart';
 
-class DeviceListPage extends StatelessWidget {
-  const DeviceListPage({super.key, this.cubit});
+class DeviceListPage extends StatefulWidget {
+  const DeviceListPage({
+    super.key,
+    this.cubit,
+    this.initialStatusFilter,
+    this.statusRequestId = 0,
+  });
 
   final DeviceListCubit? cubit;
+  final String? initialStatusFilter;
+  final int statusRequestId;
+
+  @override
+  State<DeviceListPage> createState() => _DeviceListPageState();
+}
+
+class _DeviceListPageState extends State<DeviceListPage> {
+  DeviceListCubit? _ownedCubit;
+
+  DeviceListCubit get _cubit => widget.cubit ?? _ownedCubit!;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.cubit == null) {
+      final cubit = getIt<DeviceListCubit>();
+      _ownedCubit = cubit;
+      final initial = widget.initialStatusFilter ?? DeviceListStatusFilter.all;
+      if (initial.isEmpty) {
+        cubit.load();
+      } else {
+        cubit.applyFilter(statusFilter: initial);
+      }
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant DeviceListPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.statusRequestId != widget.statusRequestId ||
+        oldWidget.initialStatusFilter != widget.initialStatusFilter) {
+      _cubit.applyFilter(
+        statusFilter: widget.initialStatusFilter ?? DeviceListStatusFilter.all,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _ownedCubit?.close();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final provided = cubit;
-    if (provided != null) {
-      return BlocProvider.value(
-        value: provided,
-        child: const _DeviceListView(),
-      );
-    }
-    return BlocProvider(
-      create: (_) => getIt<DeviceListCubit>()..load(),
-      child: const _DeviceListView(),
-    );
+    return BlocProvider.value(value: _cubit, child: const _DeviceListView());
   }
 }
 
@@ -108,6 +146,40 @@ class _DeviceListViewState extends State<_DeviceListView> {
                   ],
                 ),
                 suffixIconConstraints: const BoxConstraints(minHeight: 48),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              0,
+              AppSpacing.lg,
+              AppSpacing.sm,
+            ),
+            child: BlocBuilder<DeviceListCubit, DeviceListState>(
+              builder: (context, state) => AppSegmentedTabs<String>(
+                selected: state.statusFilter,
+                items: [
+                  AppSegmentItem(
+                    value: DeviceListStatusFilter.all,
+                    label: l10n.all,
+                  ),
+                  AppSegmentItem(
+                    value: DeviceListStatusFilter.online,
+                    label: l10n.networkOnline,
+                  ),
+                  AppSegmentItem(
+                    value: DeviceListStatusFilter.offline,
+                    label: l10n.networkOffline,
+                  ),
+                  AppSegmentItem(
+                    value: DeviceListStatusFilter.abnormal,
+                    label: l10n.deviceFilterAbnormal,
+                  ),
+                ],
+                onChanged: (value) => context
+                    .read<DeviceListCubit>()
+                    .applyFilter(statusFilter: value),
               ),
             ),
           ),

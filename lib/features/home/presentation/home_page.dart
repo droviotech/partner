@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:partner/app/di/get_it.dart';
+import 'package:partner/app/router/app_shell.dart';
 import 'package:partner/contracts/home/home_models.dart';
 import 'package:partner/core/design/app_colors.dart';
 import 'package:partner/core/design/app_metrics.dart';
@@ -9,6 +10,7 @@ import 'package:partner/core/utils/money_format.dart';
 import 'package:partner/core/utils/volume_format.dart';
 import 'package:partner/core/widgets/widgets.dart';
 import 'package:partner/features/auth/application/auth_cubit.dart';
+import 'package:partner/features/device/application/device_list_state.dart';
 import 'package:partner/features/home/application/home_cubit.dart';
 import 'package:partner/features/home/application/home_state.dart';
 import 'package:partner/l10n/generated/app_localizations.dart';
@@ -117,20 +119,32 @@ class _HomeView extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _StatTile(
-                          label: l10n.homeDevices,
-                          value: '${data.deviceCount}',
+                          label: l10n.homeOnlineDevices,
+                          value: '${data.onlineDeviceCount}',
+                          onTap: () => AppTabScope.maybeOf(context)?.selectTab(
+                            1,
+                            deviceStatus: DeviceListStatusFilter.online,
+                          ),
                         ),
                       ),
                       Expanded(
                         child: _StatTile(
-                          label: l10n.homeMonthOrders,
-                          value: '${data.monthOrderCount}',
+                          label: l10n.homeOfflineDevices,
+                          value: '${data.offlineDeviceCount}',
+                          onTap: () => AppTabScope.maybeOf(context)?.selectTab(
+                            1,
+                            deviceStatus: DeviceListStatusFilter.offline,
+                          ),
                         ),
                       ),
                       Expanded(
                         child: _StatTile(
-                          label: l10n.homeMaintenance,
-                          value: '${data.maintenanceCount}',
+                          label: l10n.homeAbnormalDevices,
+                          value: '${data.abnormalDeviceCount}',
+                          onTap: () => AppTabScope.maybeOf(context)?.selectTab(
+                            1,
+                            deviceStatus: DeviceListStatusFilter.abnormal,
+                          ),
                         ),
                       ),
                     ],
@@ -259,14 +273,15 @@ class _SummaryCard extends StatelessWidget {
 }
 
 class _StatTile extends StatelessWidget {
-  const _StatTile({required this.label, required this.value});
+  const _StatTile({required this.label, required this.value, this.onTap});
 
   final String label;
   final String value;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final content = Column(
       children: [
         Text(
           value,
@@ -283,6 +298,15 @@ class _StatTile extends StatelessWidget {
           style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
         ),
       ],
+    );
+    if (onTap == null) return content;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        child: content,
+      ),
     );
   }
 }
@@ -316,46 +340,56 @@ class _QuickEntries extends StatelessWidget {
         context.push('/ic-card');
       }),
     ];
-    return GridView.count(
-      crossAxisCount: 4,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: AppSpacing.md,
-      crossAxisSpacing: AppSpacing.sm,
-      childAspectRatio: 0.95,
-      children: entries
-          .map(
-            (entry) => InkWell(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              onTap: entry.onTap,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.primarySoft,
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                    ),
-                    child: Icon(entry.icon, color: AppColors.primary, size: 20),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    entry.label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < entries.length; i++) ...[
+          if (i > 0) const SizedBox(width: AppSpacing.sm),
+          Expanded(child: _QuickEntry(entry: entries[i])),
+        ],
+      ],
+    );
+  }
+}
+
+class _QuickEntry extends StatelessWidget {
+  const _QuickEntry({required this.entry});
+
+  final _QuickEntryData entry;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      onTap: entry.onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: AppColors.primarySoft,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Icon(entry.icon, color: AppColors.primary, size: 20),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              entry.label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppColors.textPrimary,
               ),
             ),
-          )
-          .toList(growable: false),
+          ],
+        ),
+      ),
     );
   }
 }

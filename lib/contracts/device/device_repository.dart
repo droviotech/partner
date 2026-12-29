@@ -7,6 +7,7 @@ abstract class DeviceRepository {
     String? ownership,
     String? networkStatus,
     String? runStatus,
+    bool? abnormal,
     int page = 1,
     int pageSize = 20,
   });

@@ -6,6 +6,7 @@ import 'package:partner/contracts/device/device_models.dart';
 import 'package:partner/core/design/app_colors.dart';
 import 'package:partner/core/design/app_metrics.dart';
 import 'package:partner/core/time/bangkok_time.dart';
+import 'package:partner/core/utils/business_date.dart';
 import 'package:partner/core/utils/money_format.dart';
 import 'package:partner/core/utils/volume_format.dart';
 import 'package:partner/core/widgets/widgets.dart';
@@ -47,8 +48,9 @@ class _DeviceDetailView extends StatelessWidget {
     return BlocBuilder<DeviceDetailCubit, DeviceDetailState>(
       builder: (context, state) {
         final detail = state.detail;
-        final isOwner =
-            context.watch<AuthCubit>().state.profile?.isOwner ?? false;
+        final profile = context.watch<AuthCubit>().state.profile;
+        final isOwner = profile?.isOwner ?? false;
+        final canReport = detail != null && isOwner && detail.inUse;
         return Scaffold(
           appBar: AppBar(title: Text(l10n.deviceDetail)),
           body: AppAsyncView<PartnerDeviceDetailDto>(
@@ -59,9 +61,13 @@ class _DeviceDetailView extends StatelessWidget {
             loadFailedTitle: l10n.loadFailed,
             tryAgainLabel: l10n.tryAgain,
             retryLabel: l10n.retry,
-            builder: (context, detail) => _buildContent(context, detail),
+            builder: (context, detail) => RefreshIndicator(
+              onRefresh: () =>
+                  context.read<DeviceDetailCubit>().refresh(deviceId),
+              child: _buildContent(context, detail),
+            ),
           ),
-          bottomNavigationBar: (detail != null && isOwner)
+          bottomNavigationBar: canReport
               ? AppBottomActions(
                   primaryLabel: l10n.startRepair,
                   primaryIcon: Icons.build_outlined,
@@ -76,13 +82,20 @@ class _DeviceDetailView extends StatelessWidget {
   Widget _buildContent(BuildContext context, PartnerDeviceDetailDto detail) {
     final l10n = AppLocalizations.of(context);
     final device = detail.device;
+    final isThai = Localizations.localeOf(context).languageCode != 'zh';
+    final isAgent =
+        (context.read<AuthCubit>().state.profile?.type.name ?? '') == 'agent';
     final active = detail.workOrders
         .where((wo) => wo.status == 'pending' || wo.status == 'processing')
         .toList(growable: false);
+    // 设备详情只预览最近 5 条已完成/已关闭工单，按后端创建时间倒序取前 5 条
     final history = detail.workOrders
         .where((wo) => wo.status != 'pending' && wo.status != 'processing')
+        .take(5)
         .toList(growable: false);
+    final regionLabel = detail.regionPath?.localizedLabel(isThai) ?? '';
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
         AppSectionCard(
@@ -122,8 +135,12 @@ class _DeviceDetailView extends StatelessWidget {
                 label: l10n.deviceOwnership,
                 value: ownershipLabel(l10n, device.ownership),
               ),
+              if (isAgent && detail.ownerName.isNotEmpty)
+                AppInfoRow(label: l10n.partnerOwner, value: detail.ownerName),
+              if (regionLabel.isNotEmpty)
+                AppInfoRow(label: l10n.deviceRegion, value: regionLabel),
               if (device.address.isNotEmpty)
-                AppInfoRow(label: l10n.deviceLocation, value: device.address),
+                AppInfoRow(label: l10n.deviceAddress, value: device.address),
               AppInfoRow(
                 label: l10n.todayVolume,
                 value: formatVolumeMl(device.todayVolumeMl),
@@ -176,8 +193,25 @@ class _DeviceDetailView extends StatelessWidget {
                       .map(
                         (order) => _RecentOrderRow(
                           order: order,
-                          onTap: () =>
-                              context.push('/orders?device=${device.sn}'),
+                          onTap: () {
+                            final completedAt = parseBangkokInstant(
+                              order.completedAt,
+                            );
+                            final date = completedAt == null
+                                ? null
+                                : formatBusinessDate(
+                                    toBangkokTime(completedAt),
+                                  );
+                            context.push(
+                              Uri(
+                                path: '/orders',
+                                queryParameters: {
+                                  'device': device.sn,
+                                  'date': ?date,
+                                },
+                              ).toString(),
+                            );
+                          },
                         ),
                       )
                       .toList(growable: false),
@@ -210,7 +244,7 @@ class _DeviceDetailView extends StatelessWidget {
     PartnerDeviceDetailDto detail,
   ) async {
     final device = detail.device;
-    final created = await context.push<bool>(
+    await context.push<bool>(
       Uri(
         path: '/repair/create',
         queryParameters: {
@@ -220,8 +254,9 @@ class _DeviceDetailView extends StatelessWidget {
         },
       ).toString(),
     );
-    if (!context.mounted || created != true) return;
-    await context.read<DeviceDetailCubit>().load(device.id);
+    if (!context.mounted) return;
+    // 提交成功后进入工单详情，返回设备详情时刷新页内数据
+    await context.read<DeviceDetailCubit>().refresh(device.id);
   }
 }
 
@@ -298,15 +333,15 @@ class _RecentOrderRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${waterTypeLabel(l10n, order.waterType)} · ${formatVolumeMl(order.actualVolumeMl)}',
+                    order.orderNo,
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    formatBangkokDateTimeString(order.completedAt),
+                    '${waterTypeLabel(l10n, order.waterType)} · ${formatVolumeMl(order.actualVolumeMl)} · ${formatBangkokDateTimeString(order.completedAt)}',
                     style: const TextStyle(
                       fontSize: 11,
                       color: AppColors.textSecondary,

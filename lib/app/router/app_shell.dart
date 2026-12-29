@@ -17,7 +17,8 @@ class AppTabScope extends InheritedWidget {
   });
 
   final int currentIndex;
-  final void Function(int index, {String? messageType}) selectTab;
+  final void Function(int index, {String? messageType, String? deviceStatus})
+  selectTab;
 
   static AppTabScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppTabScope>();
@@ -40,6 +41,8 @@ class _AppShellState extends State<AppShell> {
   int _index = 0;
   String? _messageType;
   int _messageTypeRequestId = 0;
+  String? _deviceStatus;
+  int _deviceStatusRequestId = 0;
   final Set<int> _visited = {0};
 
   @override
@@ -48,13 +51,17 @@ class _AppShellState extends State<AppShell> {
     widget.unreadCubit?.refresh();
   }
 
-  void _selectTab(int index, {String? messageType}) {
+  void _selectTab(int index, {String? messageType, String? deviceStatus}) {
     setState(() {
       _index = index;
       _visited.add(index);
       if (messageType != null) {
         _messageType = messageType;
         _messageTypeRequestId += 1;
+      }
+      if (deviceStatus != null) {
+        _deviceStatus = deviceStatus;
+        _deviceStatusRequestId += 1;
       }
     });
     if (index == 2) {
@@ -67,7 +74,10 @@ class _AppShellState extends State<AppShell> {
       case 0:
         return const HomePage();
       case 1:
-        return const DeviceListPage();
+        return DeviceListPage(
+          initialStatusFilter: _deviceStatus,
+          statusRequestId: _deviceStatusRequestId,
+        );
       case 2:
         return MessagesPage(
           initialType: _messageType,

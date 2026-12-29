@@ -20,6 +20,9 @@ class ICCardCubit extends SafeCubit<ICCardState> {
 
   final ICCardRepository _repository;
 
+  /// 清空上次查询结果（无效卡号提交后不保留旧卡余额与充值入口）
+  void clear() => emit(const ICCardState());
+
   Future<void> query(String cardNo) async {
     emit(const ICCardState(loading: true));
     try {

@@ -51,6 +51,10 @@
   "homeWithdrawable": "可提现金额",
   "homeSettled": "已结算",
   "homeDevices": "名下设备",
+  "homeOnlineDevices": "在线设备",
+  "homeOfflineDevices": "离线设备",
+  "homeAbnormalDevices": "异常设备",
+  "deviceFilterAbnormal": "异常",
   "homeMonthOrders": "本月订单",
   "homeMaintenance": "维护中",
   "homeQuickOrders": "取水订单",
@@ -285,6 +289,11 @@
   "payoutHolderMismatchMessage": "账户户名与收款方名称不一致，可能导致银行校验失败，确认继续保存？",
   "payoutConditionalFields": "补充资料",
   "payoutChangeLog": "变更记录",
+  "payoutChangeSourcePartner": "合作端",
+  "payoutChangeSourceWeb": "管理后台",
+  "payoutChangeNoContent": "无字段变化",
+  "payoutChangeYes": "是",
+  "payoutChangeNo": "否",
   "payoutVerifyFailedHint": "请检查收款信息并重新保存",
   "payoutNotActiveHint": "收款账户待平台与银行完成核验",
   "payoutBlockerRecipientMissing": "收款账户尚未同步，请稍后重试",
@@ -338,6 +347,39 @@
   "changePasswordIncorrect": "当前密码不正确",
   "changePasswordFailed": "修改密码失败，请稍后重试",
   "changePasswordTooManyAttempts": "尝试过于频繁，请稍后再试",
-  "passwordChangedRelogin": "密码已修改，请重新登录"
+  "passwordChangedRelogin": "密码已修改，请重新登录",
+  "deviceRegion": "位置",
+  "deviceAddress": "详细地址",
+  "workOrderSource": "来源",
+  "workOrderSourcePartnerReport": "机主报修",
+  "workOrderSourceAlarm": "设备告警",
+  "workOrderSourceManual": "人工建单",
+  "workOrderCall": "拨打电话",
+  "repairCancelNotAllowed": "工单已进入处理",
+  "repairPhotoCount": "已添加 {count}/5 张",
+  "@repairPhotoCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "icCardNoRequired": "请输入卡号",
+  "icCardOverLimit": "单次充值金额不能超过 {amount}",
+  "@icCardOverLimit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "icCardEstimatedBalance": "充值后余额",
+  "icCardCannotRecharge": "该卡当前状态不可充值",
+  "checkoutRetry": "重试",
+  "checkoutReturnToQuery": "返回查询",
+  "checkoutPayFailedHint": "支付过程中出现异常，请重试",
+  "msgBusinessDevice": "设备归属",
+  "msgBusinessProfit": "分润账单",
+  "msgBusinessWithdrawal": "提现通知"
 
 }

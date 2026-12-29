@@ -405,6 +405,30 @@ abstract class AppLocalizations {
   /// **'อุปกรณ์ในความดูแล'**
   String get homeDevices;
 
+  /// No description provided for @homeOnlineDevices.
+  ///
+  /// In th, this message translates to:
+  /// **'อุปกรณ์ออนไลน์'**
+  String get homeOnlineDevices;
+
+  /// No description provided for @homeOfflineDevices.
+  ///
+  /// In th, this message translates to:
+  /// **'อุปกรณ์ออฟไลน์'**
+  String get homeOfflineDevices;
+
+  /// No description provided for @homeAbnormalDevices.
+  ///
+  /// In th, this message translates to:
+  /// **'อุปกรณ์ผิดปกติ'**
+  String get homeAbnormalDevices;
+
+  /// No description provided for @deviceFilterAbnormal.
+  ///
+  /// In th, this message translates to:
+  /// **'ผิดปกติ'**
+  String get deviceFilterAbnormal;
+
   /// No description provided for @homeMonthOrders.
   ///
   /// In th, this message translates to:
@@ -1809,6 +1833,36 @@ abstract class AppLocalizations {
   /// **'ประวัติการเปลี่ยนแปลง'**
   String get payoutChangeLog;
 
+  /// No description provided for @payoutChangeSourcePartner.
+  ///
+  /// In th, this message translates to:
+  /// **'แอปพาร์ทเนอร์'**
+  String get payoutChangeSourcePartner;
+
+  /// No description provided for @payoutChangeSourceWeb.
+  ///
+  /// In th, this message translates to:
+  /// **'แพลตฟอร์ม'**
+  String get payoutChangeSourceWeb;
+
+  /// No description provided for @payoutChangeNoContent.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่มีการเปลี่ยนแปลงข้อมูล'**
+  String get payoutChangeNoContent;
+
+  /// No description provided for @payoutChangeYes.
+  ///
+  /// In th, this message translates to:
+  /// **'ใช่'**
+  String get payoutChangeYes;
+
+  /// No description provided for @payoutChangeNo.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่ใช่'**
+  String get payoutChangeNo;
+
   /// No description provided for @payoutVerifyFailedHint.
   ///
   /// In th, this message translates to:
@@ -2132,6 +2186,120 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'เปลี่ยนรหัสผ่านแล้ว กรุณาเข้าสู่ระบบใหม่'**
   String get passwordChangedRelogin;
+
+  /// No description provided for @deviceRegion.
+  ///
+  /// In th, this message translates to:
+  /// **'ตำแหน่ง'**
+  String get deviceRegion;
+
+  /// No description provided for @deviceAddress.
+  ///
+  /// In th, this message translates to:
+  /// **'ที่อยู่โดยละเอียด'**
+  String get deviceAddress;
+
+  /// No description provided for @workOrderSource.
+  ///
+  /// In th, this message translates to:
+  /// **'ที่มา'**
+  String get workOrderSource;
+
+  /// No description provided for @workOrderSourcePartnerReport.
+  ///
+  /// In th, this message translates to:
+  /// **'เจ้าของแจ้งซ่อม'**
+  String get workOrderSourcePartnerReport;
+
+  /// No description provided for @workOrderSourceAlarm.
+  ///
+  /// In th, this message translates to:
+  /// **'อุปกรณ์แจ้งเตือน'**
+  String get workOrderSourceAlarm;
+
+  /// No description provided for @workOrderSourceManual.
+  ///
+  /// In th, this message translates to:
+  /// **'สร้างโดยเจ้าหน้าที่'**
+  String get workOrderSourceManual;
+
+  /// No description provided for @workOrderCall.
+  ///
+  /// In th, this message translates to:
+  /// **'โทรออก'**
+  String get workOrderCall;
+
+  /// No description provided for @repairCancelNotAllowed.
+  ///
+  /// In th, this message translates to:
+  /// **'งานซ่อมเข้าสู่การดำเนินการแล้ว'**
+  String get repairCancelNotAllowed;
+
+  /// No description provided for @repairPhotoCount.
+  ///
+  /// In th, this message translates to:
+  /// **'เพิ่มแล้ว {count}/5 รูป'**
+  String repairPhotoCount(String count);
+
+  /// No description provided for @icCardNoRequired.
+  ///
+  /// In th, this message translates to:
+  /// **'กรุณากรอกเลขบัตร'**
+  String get icCardNoRequired;
+
+  /// No description provided for @icCardOverLimit.
+  ///
+  /// In th, this message translates to:
+  /// **'จำนวนเงินเติมต่อครั้งต้องไม่เกิน {amount}'**
+  String icCardOverLimit(String amount);
+
+  /// No description provided for @icCardEstimatedBalance.
+  ///
+  /// In th, this message translates to:
+  /// **'ยอดคงเหลือหลังเติมเงิน'**
+  String get icCardEstimatedBalance;
+
+  /// No description provided for @icCardCannotRecharge.
+  ///
+  /// In th, this message translates to:
+  /// **'บัตรนี้ไม่สามารถเติมเงินได้ในสถานะปัจจุบัน'**
+  String get icCardCannotRecharge;
+
+  /// No description provided for @checkoutRetry.
+  ///
+  /// In th, this message translates to:
+  /// **'ลองใหม่'**
+  String get checkoutRetry;
+
+  /// No description provided for @checkoutReturnToQuery.
+  ///
+  /// In th, this message translates to:
+  /// **'กลับไปค้นหา'**
+  String get checkoutReturnToQuery;
+
+  /// No description provided for @checkoutPayFailedHint.
+  ///
+  /// In th, this message translates to:
+  /// **'เกิดข้อผิดพลาดระหว่างชำระเงิน กรุณาลองใหม่'**
+  String get checkoutPayFailedHint;
+
+  /// No description provided for @msgBusinessDevice.
+  ///
+  /// In th, this message translates to:
+  /// **'ความเป็นเจ้าของอุปกรณ์'**
+  String get msgBusinessDevice;
+
+  /// No description provided for @msgBusinessProfit.
+  ///
+  /// In th, this message translates to:
+  /// **'บิลส่วนแบ่งกำไร'**
+  String get msgBusinessProfit;
+
+  /// No description provided for @msgBusinessWithdrawal.
+  ///
+  /// In th, this message translates to:
+  /// **'การถอนเงิน'**
+  String get msgBusinessWithdrawal;
 }
 
 class _AppLocalizationsDelegate

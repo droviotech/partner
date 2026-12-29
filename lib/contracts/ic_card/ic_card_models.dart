@@ -32,12 +32,14 @@ class ICCardDto {
     required this.balanceCents,
     required this.canRecharge,
     required this.recentLedgers,
+    this.maxRechargeCents = 1000000,
   });
 
   final String cardNo;
   final String status;
   final int balanceCents;
   final bool canRecharge;
+  final int maxRechargeCents;
   final List<ICCardLedgerDto> recentLedgers;
 
   factory ICCardDto.fromJson(Map<String, dynamic> json) => ICCardDto(
@@ -45,6 +47,9 @@ class ICCardDto {
     status: asString(json['status']),
     balanceCents: asInt(json['balance_cents']),
     canRecharge: asBool(json['can_recharge']),
+    maxRechargeCents: json['max_recharge_cents'] == null
+        ? 1000000
+        : asInt(json['max_recharge_cents']),
     recentLedgers: asMapList(
       json['recent_ledgers'],
     ).map(ICCardLedgerDto.fromJson).toList(growable: false),

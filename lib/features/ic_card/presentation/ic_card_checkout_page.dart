@@ -80,6 +80,7 @@ class _CheckoutViewState extends State<_CheckoutView>
       return;
     }
     if (state != AppLifecycleState.resumed) return;
+    unawaited(cubit.checkCard());
     if (cubit.state.order != null &&
         cubit.state.status == CheckoutStatus.pending) {
       cubit.syncPayment();
@@ -94,10 +95,15 @@ class _CheckoutViewState extends State<_CheckoutView>
     if (!context.mounted) return;
     if (order == null) {
       final l10n = AppLocalizations.of(context);
+      final maxCents = cubit.state.errorMaxCents;
       final message = switch (cubit.state.error) {
         'checkoutSelectChannel' => l10n.checkoutSelectChannel,
         'PAYMENT_CHANNEL_UNAVAILABLE' => l10n.checkoutChannelUnavailable,
         'PAYMENT_CHANNEL_ERROR' => l10n.checkoutChannelError,
+        'ICCARD_DISABLED' => l10n.icCardCannotRecharge,
+        'ICCARD_AMOUNT_INVALID' when maxCents != null => l10n.icCardOverLimit(
+          formatBaht(maxCents),
+        ),
         _ => l10n.unknownError,
       };
       ScaffoldMessenger.of(
@@ -272,137 +278,168 @@ class _CheckoutViewState extends State<_CheckoutView>
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                if (state.status == CheckoutStatus.pending ||
-                    state.status == CheckoutStatus.idle) ...[
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.checkoutCountdown,
+                if (state.cardDisabled) ...[
+                  AppSectionCard(
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.block,
+                          size: 40,
+                          color: AppColors.textSecondary,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          l10n.icCardCannotRecharge,
                           style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ),
-                      Text(
-                        _formatCountdown(state.remainingSeconds),
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                ],
-                if (state.status == CheckoutStatus.idle) ...[
-                  Text(
-                    l10n.checkoutChannel,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                      ],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  if (state.loadingChannels)
-                    const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(AppSpacing.md),
-                        child: CircularProgressIndicator(),
-                      ),
-                    )
-                  else if (state.channels.isEmpty)
+                  const SizedBox(height: AppSpacing.xl),
+                  AppPrimaryButton(
+                    label: l10n.checkoutReturnToQuery,
+                    onPressed: () => context.canPop()
+                        ? context.pop(false)
+                        : context.go('/ic-card'),
+                  ),
+                ] else ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  if (state.status == CheckoutStatus.pending ||
+                      state.status == CheckoutStatus.idle) ...[
                     Row(
                       children: [
                         Expanded(
                           child: Text(
-                            state.channelsError == null
-                                ? l10n.checkoutChannelUnavailable
-                                : l10n.checkoutChannelError,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () => context
-                              .read<ICCardCheckoutCubit>()
-                              .loadChannels(),
-                          child: Text(l10n.retry),
-                        ),
-                      ],
-                    )
-                  else
-                    AppFilterChips<String>(
-                      selected: state.channel ?? '',
-                      items: state.channels
-                          .map(
-                            (method) => AppFilterItem(
-                              value: method,
-                              label: rechargeChannelLabel(l10n, method),
-                            ),
-                          )
-                          .toList(growable: false),
-                      onChanged: (value) =>
-                          context.read<ICCardCheckoutCubit>().setChannel(value),
-                    ),
-                  const SizedBox(height: AppSpacing.xl),
-                  AppPrimaryButton(
-                    label: l10n.checkoutConfirmPay,
-                    loading: state.submitting,
-                    onPressed:
-                        state.submitting ||
-                            state.channels.isEmpty ||
-                            !hasChannel
-                        ? null
-                        : () => _pay(context),
-                  ),
-                ] else if (state.status == CheckoutStatus.pending) ...[
-                  AppSectionCard(
-                    child: Row(
-                      children: [
-                        const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Text(
-                            l10n.checkoutWaitingResult,
+                            l10n.checkoutCountdown,
                             style: const TextStyle(
                               fontSize: 13,
                               color: AppColors.textSecondary,
                             ),
                           ),
                         ),
+                        Text(
+                          _formatCountdown(state.remainingSeconds),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                          ),
+                        ),
                       ],
                     ),
-                  ),
-                ] else ...[
-                  _ResultCard(status: state.status),
-                  const SizedBox(height: AppSpacing.xl),
-                  AppPrimaryButton(
-                    label: l10n.back,
-                    onPressed: () => Navigator.of(
-                      context,
-                    ).pop(state.status == CheckoutStatus.paid),
-                  ),
-                ],
-                if (state.error == 'checkoutSelectChannel')
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.md),
-                    child: Text(
-                      l10n.checkoutSelectChannel,
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                  if (state.status == CheckoutStatus.idle) ...[
+                    Text(
+                      l10n.checkoutChannel,
                       style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.error,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ),
+                    const SizedBox(height: AppSpacing.sm),
+                    if (state.loadingChannels)
+                      const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(AppSpacing.md),
+                          child: CircularProgressIndicator(),
+                        ),
+                      )
+                    else if (state.channels.isEmpty)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              state.channelsError == null
+                                  ? l10n.checkoutChannelUnavailable
+                                  : l10n.checkoutChannelError,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => context
+                                .read<ICCardCheckoutCubit>()
+                                .loadChannels(),
+                            child: Text(l10n.retry),
+                          ),
+                        ],
+                      )
+                    else
+                      AppFilterChips<String>(
+                        selected: state.channel ?? '',
+                        items: state.channels
+                            .map(
+                              (method) => AppFilterItem(
+                                value: method,
+                                label: rechargeChannelLabel(l10n, method),
+                              ),
+                            )
+                            .toList(growable: false),
+                        onChanged: (value) => context
+                            .read<ICCardCheckoutCubit>()
+                            .setChannel(value),
+                      ),
+                    const SizedBox(height: AppSpacing.xl),
+                    AppPrimaryButton(
+                      label: l10n.checkoutConfirmPay,
+                      loading: state.submitting,
+                      onPressed:
+                          state.submitting ||
+                              state.channels.isEmpty ||
+                              !hasChannel
+                          ? null
+                          : () => _pay(context),
+                    ),
+                  ] else if (state.status == CheckoutStatus.pending) ...[
+                    AppSectionCard(
+                      child: Row(
+                        children: [
+                          const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Text(
+                              l10n.checkoutWaitingResult,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ] else ...[
+                    _ResultCard(status: state.status),
+                    const SizedBox(height: AppSpacing.xl),
+                    AppPrimaryButton(
+                      label: l10n.back,
+                      onPressed: () => Navigator.of(
+                        context,
+                      ).pop(state.status == CheckoutStatus.paid),
+                    ),
+                  ],
+                  if (state.error == 'checkoutSelectChannel')
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.md),
+                      child: Text(
+                        l10n.checkoutSelectChannel,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.error,
+                        ),
+                      ),
+                    ),
+                ],
               ],
             ),
           );

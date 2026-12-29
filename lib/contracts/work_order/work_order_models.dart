@@ -1,4 +1,5 @@
 import 'package:partner/contracts/common/json_utils.dart';
+import 'package:partner/contracts/device/device_models.dart';
 
 class WorkOrderSummaryDto {
   const WorkOrderSummaryDto({
@@ -11,6 +12,7 @@ class WorkOrderSummaryDto {
     required this.regionCode,
     required this.address,
     required this.assigneeName,
+    this.closeReason = '',
     required this.createdAt,
     required this.installationTargetLocation,
     required this.transferTargetLocation,
@@ -25,6 +27,7 @@ class WorkOrderSummaryDto {
   final String regionCode;
   final String address;
   final String assigneeName;
+  final String closeReason;
   final String createdAt;
   final String installationTargetLocation;
   final String transferTargetLocation;
@@ -40,6 +43,7 @@ class WorkOrderSummaryDto {
         regionCode: asString(json['region_code']),
         address: asString(json['address']),
         assigneeName: asString(json['assignee_name']),
+        closeReason: asString(json['close_reason']),
         createdAt: asString(json['created_at']),
         installationTargetLocation: asString(
           json['installation_target_location'],
@@ -82,7 +86,10 @@ class WorkOrderDetailDto {
     required this.description,
     required this.deviceId,
     required this.deviceSn,
+    this.deviceName = '',
     required this.regionCode,
+    this.regionPath,
+    this.address = '',
     required this.assigneeId,
     required this.assigneeName,
     required this.assigneePhone,
@@ -109,7 +116,10 @@ class WorkOrderDetailDto {
   final String description;
   final int deviceId;
   final String deviceSn;
+  final String deviceName;
   final String regionCode;
+  final PartnerRegionPathDto? regionPath;
+  final String address;
   final int assigneeId;
   final String assigneeName;
   final String assigneePhone;
@@ -137,7 +147,12 @@ class WorkOrderDetailDto {
         description: asString(json['description']),
         deviceId: asInt(json['device_id']),
         deviceSn: asString(json['device_sn']),
+        deviceName: asString(json['device_name']),
         regionCode: asString(json['region_code']),
+        regionPath: asMap(json['region_path']) == null
+            ? null
+            : PartnerRegionPathDto.fromJson(asMap(json['region_path'])!),
+        address: asString(json['address']),
         assigneeId: asInt(json['assignee_id']),
         assigneeName: asString(json['assignee_name']),
         assigneePhone: asString(json['assignee_phone']),

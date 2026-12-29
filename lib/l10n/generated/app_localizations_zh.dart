@@ -164,6 +164,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeDevices => '名下设备';
 
   @override
+  String get homeOnlineDevices => '在线设备';
+
+  @override
+  String get homeOfflineDevices => '离线设备';
+
+  @override
+  String get homeAbnormalDevices => '异常设备';
+
+  @override
+  String get deviceFilterAbnormal => '异常';
+
+  @override
   String get homeMonthOrders => '本月订单';
 
   @override
@@ -878,6 +890,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get payoutChangeLog => '变更记录';
 
   @override
+  String get payoutChangeSourcePartner => '合作端';
+
+  @override
+  String get payoutChangeSourceWeb => '管理后台';
+
+  @override
+  String get payoutChangeNoContent => '无字段变化';
+
+  @override
+  String get payoutChangeYes => '是';
+
+  @override
+  String get payoutChangeNo => '否';
+
+  @override
   String get payoutVerifyFailedHint => '请检查收款信息并重新保存';
 
   @override
@@ -1038,6 +1065,67 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get passwordChangedRelogin => '密码已修改，请重新登录';
+
+  @override
+  String get deviceRegion => '位置';
+
+  @override
+  String get deviceAddress => '详细地址';
+
+  @override
+  String get workOrderSource => '来源';
+
+  @override
+  String get workOrderSourcePartnerReport => '机主报修';
+
+  @override
+  String get workOrderSourceAlarm => '设备告警';
+
+  @override
+  String get workOrderSourceManual => '人工建单';
+
+  @override
+  String get workOrderCall => '拨打电话';
+
+  @override
+  String get repairCancelNotAllowed => '工单已进入处理';
+
+  @override
+  String repairPhotoCount(String count) {
+    return '已添加 $count/5 张';
+  }
+
+  @override
+  String get icCardNoRequired => '请输入卡号';
+
+  @override
+  String icCardOverLimit(String amount) {
+    return '单次充值金额不能超过 $amount';
+  }
+
+  @override
+  String get icCardEstimatedBalance => '充值后余额';
+
+  @override
+  String get icCardCannotRecharge => '该卡当前状态不可充值';
+
+  @override
+  String get checkoutRetry => '重试';
+
+  @override
+  String get checkoutReturnToQuery => '返回查询';
+
+  @override
+  String get checkoutPayFailedHint => '支付过程中出现异常，请重试';
+
+  @override
+  String get msgBusinessDevice => '设备归属';
+
+  @override
+  String get msgBusinessProfit => '分润账单';
+
+  @override
+  String get msgBusinessWithdrawal => '提现通知';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -1200,6 +1288,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get homeDevices => '名下设备';
 
   @override
+  String get homeOnlineDevices => '在线设备';
+
+  @override
+  String get homeOfflineDevices => '离线设备';
+
+  @override
+  String get homeAbnormalDevices => '异常设备';
+
+  @override
+  String get deviceFilterAbnormal => '异常';
+
+  @override
   String get homeMonthOrders => '本月订单';
 
   @override
@@ -1914,6 +2014,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get payoutChangeLog => '变更记录';
 
   @override
+  String get payoutChangeSourcePartner => '合作端';
+
+  @override
+  String get payoutChangeSourceWeb => '管理后台';
+
+  @override
+  String get payoutChangeNoContent => '无字段变化';
+
+  @override
+  String get payoutChangeYes => '是';
+
+  @override
+  String get payoutChangeNo => '否';
+
+  @override
   String get payoutVerifyFailedHint => '请检查收款信息并重新保存';
 
   @override
@@ -2074,4 +2189,65 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get passwordChangedRelogin => '密码已修改，请重新登录';
+
+  @override
+  String get deviceRegion => '位置';
+
+  @override
+  String get deviceAddress => '详细地址';
+
+  @override
+  String get workOrderSource => '来源';
+
+  @override
+  String get workOrderSourcePartnerReport => '机主报修';
+
+  @override
+  String get workOrderSourceAlarm => '设备告警';
+
+  @override
+  String get workOrderSourceManual => '人工建单';
+
+  @override
+  String get workOrderCall => '拨打电话';
+
+  @override
+  String get repairCancelNotAllowed => '工单已进入处理';
+
+  @override
+  String repairPhotoCount(String count) {
+    return '已添加 $count/5 张';
+  }
+
+  @override
+  String get icCardNoRequired => '请输入卡号';
+
+  @override
+  String icCardOverLimit(String amount) {
+    return '单次充值金额不能超过 $amount';
+  }
+
+  @override
+  String get icCardEstimatedBalance => '充值后余额';
+
+  @override
+  String get icCardCannotRecharge => '该卡当前状态不可充值';
+
+  @override
+  String get checkoutRetry => '重试';
+
+  @override
+  String get checkoutReturnToQuery => '返回查询';
+
+  @override
+  String get checkoutPayFailedHint => '支付过程中出现异常，请重试';
+
+  @override
+  String get msgBusinessDevice => '设备归属';
+
+  @override
+  String get msgBusinessProfit => '分润账单';
+
+  @override
+  String get msgBusinessWithdrawal => '提现通知';
 }

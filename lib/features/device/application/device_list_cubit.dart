@@ -36,7 +36,9 @@ class DeviceListCubit extends SafeCubit<DeviceListState> {
   Future<void> load({bool force = false}) async {
     _page = 1;
     final scopeId = await _sessionStore.readSubjectId();
-    final unfiltered = state.keyword.isEmpty;
+    final unfiltered =
+        state.keyword.isEmpty &&
+        state.statusFilter == DeviceListStatusFilter.all;
     if (!force && unfiltered && scopeId != null) {
       final cached = _cacheStore.read<_CachedDevices>(
         scopeId,
@@ -59,6 +61,8 @@ class DeviceListCubit extends SafeCubit<DeviceListState> {
     try {
       final result = await _repository.listDevices(
         keyword: state.keyword,
+        networkStatus: _networkStatusParam,
+        abnormal: _abnormalParam,
         page: 1,
         pageSize: _pageSize,
       );
@@ -91,6 +95,8 @@ class DeviceListCubit extends SafeCubit<DeviceListState> {
     try {
       final result = await _repository.listDevices(
         keyword: state.keyword,
+        networkStatus: _networkStatusParam,
+        abnormal: _abnormalParam,
         page: nextPage,
         pageSize: _pageSize,
       );
@@ -107,8 +113,17 @@ class DeviceListCubit extends SafeCubit<DeviceListState> {
     }
   }
 
-  Future<void> applyFilter({String? keyword}) {
-    emit(state.copyWith(keyword: keyword));
+  Future<void> applyFilter({String? keyword, String? statusFilter}) {
+    emit(state.copyWith(keyword: keyword, statusFilter: statusFilter));
     return load();
   }
+
+  String? get _networkStatusParam =>
+      state.statusFilter == DeviceListStatusFilter.online ||
+          state.statusFilter == DeviceListStatusFilter.offline
+      ? state.statusFilter
+      : null;
+
+  bool? get _abnormalParam =>
+      state.statusFilter == DeviceListStatusFilter.abnormal ? true : null;
 }

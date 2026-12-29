@@ -39,6 +39,19 @@ class WorkOrderDetailCubit extends SafeCubit<WorkOrderDetailState> {
     }
   }
 
+  /// 下拉刷新：保留当前详情，按最新状态覆盖
+  Future<void> refresh(String no) async {
+    final current = state.detail;
+    if (current == null) return load(no);
+    emit(WorkOrderDetailState(detail: current, loading: true));
+    try {
+      final detail = await _repository.workOrderDetail(no);
+      emit(WorkOrderDetailState(detail: detail));
+    } on ApiException catch (_) {
+      emit(WorkOrderDetailState(detail: current));
+    }
+  }
+
   Future<bool> cancel(String no) async {
     if (state.cancelling) return false;
     if (_pendingCancelKey == null || _pendingCancelNo != no) {

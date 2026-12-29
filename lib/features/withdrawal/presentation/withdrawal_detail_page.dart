@@ -93,8 +93,8 @@ class _WithdrawalDetailView extends StatelessWidget {
                         label: l10n.withdrawalAppliedAmount,
                         value: formatBaht(detail.appliedAmountCents),
                       ),
-                      if (detail.approvedAmountCents !=
-                          detail.appliedAmountCents)
+                      if (detail.payAmountCents > 0 ||
+                          detail.approvedAmountCents > 0)
                         AppInfoRow(
                           label: l10n.withdrawalPayAmount,
                           value: detail.payAmountCents > 0
@@ -176,6 +176,8 @@ class _WithdrawalDetailView extends StatelessWidget {
               : event.note.trim();
           final parts = <String>[
             if (note != null && note.isNotEmpty) note,
+            if (event.providerTransferNo.trim().isNotEmpty)
+              '${l10n.withdrawalTransferNo}: ${event.providerTransferNo.trim()}',
             if (event.operatorName.trim().isNotEmpty) event.operatorName.trim(),
           ];
           return AppTimelineItem(

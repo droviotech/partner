@@ -20,8 +20,18 @@ class OrderListCubit extends SafeCubit<OrderListState> {
   static const _pageSize = 20;
   int _page = 1;
 
-  Future<void> init({String? deviceSn}) async {
-    emit(state.copyWith(keyword: deviceSn?.trim() ?? '', clearDevice: true));
+  Future<void> init({String? deviceSn, String? initialDate}) async {
+    final date = initialDate?.trim() ?? '';
+    emit(
+      state.copyWith(
+        keyword: deviceSn?.trim() ?? '',
+        clearDevice: true,
+        preset: date.isEmpty ? DateRangePreset.all : DateRangePreset.custom,
+        startDate: date.isEmpty ? null : date,
+        endDate: date.isEmpty ? null : date,
+        clearCustomDates: date.isEmpty,
+      ),
+    );
     try {
       final devices = await _deviceRepository.listDevices(pageSize: 100);
       emit(state.copyWith(devices: devices.items));

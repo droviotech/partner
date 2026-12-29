@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:partner/app/di/get_it.dart';
 import 'package:partner/contracts/ic_card/ic_card_models.dart';
@@ -106,87 +107,122 @@ class _RechargeOrderCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    order.cardNo,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+      child: InkWell(
+        onLongPress: () => _showCopySheet(context),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      order.cardNo,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-                Text(
-                  formatBaht(order.amountCents),
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
+                  Text(
+                    formatBaht(order.amountCents),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    order.orderNo,
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      order.orderNo,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    channelLabel,
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Text(
-                  channelLabel,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    formatBangkokDateTimeString(order.createdAt),
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textTertiary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                AppStatusChip(
-                  label: rechargeStatusLabel(l10n, order.status),
-                  tone: rechargeStatusTone(order.status),
-                ),
-                if (order.abnormal) ...[
-                  const SizedBox(width: AppSpacing.xs),
-                  AppStatusChip(
-                    label: l10n.rechargeAbnormal,
-                    tone: AppStatusTone.danger,
                   ),
                 ],
-              ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      formatBangkokDateTimeString(order.createdAt),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textTertiary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  AppStatusChip(
+                    label: rechargeStatusLabel(l10n, order.status),
+                    tone: rechargeStatusTone(order.status),
+                  ),
+                  if (order.abnormal) ...[
+                    const SizedBox(width: AppSpacing.xs),
+                    AppStatusChip(
+                      label: l10n.rechargeAbnormal,
+                      tone: AppStatusTone.danger,
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showCopySheet(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final value = await showModalBottomSheet<String>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.copy_outlined),
+              title: Text('${l10n.copy} ${l10n.icCardNo}'),
+              subtitle: Text(order.cardNo),
+              onTap: () => Navigator.of(sheetContext).pop(order.cardNo),
+            ),
+            ListTile(
+              leading: const Icon(Icons.copy_outlined),
+              title: Text('${l10n.copy} ${l10n.rechargeOrderNo}'),
+              subtitle: Text(order.orderNo),
+              onTap: () => Navigator.of(sheetContext).pop(order.orderNo),
             ),
           ],
         ),
       ),
     );
+    if (value == null || value.isEmpty || !context.mounted) return;
+    await Clipboard.setData(ClipboardData(text: value));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.copied)));
   }
 }

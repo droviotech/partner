@@ -35,6 +35,9 @@ class FakeHomeRepository implements HomeRepository {
     settledCents: 20000,
     minWithdrawCents: 10000,
     deviceCount: 2,
+    onlineDeviceCount: 1,
+    offlineDeviceCount: 1,
+    abnormalDeviceCount: 1,
     monthOrderCount: 12,
     maintenanceCount: 1,
     workOrderTodo: 0,
@@ -67,6 +70,8 @@ class FakeDeviceRepository implements DeviceRepository {
   ];
 
   PartnerDeviceDetailDto? detail;
+  String? lastNetworkStatus;
+  bool? lastAbnormal;
 
   @override
   Future<PageResult<PartnerDeviceDto>> listDevices({
@@ -74,9 +79,14 @@ class FakeDeviceRepository implements DeviceRepository {
     String? ownership,
     String? networkStatus,
     String? runStatus,
+    bool? abnormal,
     int page = 1,
     int pageSize = 20,
-  }) async => PageResult(items: devices, total: devices.length);
+  }) async {
+    lastNetworkStatus = networkStatus;
+    lastAbnormal = abnormal;
+    return PageResult(items: devices, total: devices.length);
+  }
 
   @override
   Future<PartnerDeviceDetailDto> deviceDetail(int id) async =>
@@ -289,10 +299,12 @@ class FakePayoutRepository implements PayoutRepository {
   @override
   Future<PayoutAccountDto> getAccount() async => account;
 
-  @override
-  Future<List<PartnerBankDto>> banks() async => const [
+  List<PartnerBankDto> bankList = const [
     PartnerBankDto(code: 'kbank', name: '开泰银行'),
   ];
+
+  @override
+  Future<List<PartnerBankDto>> banks() async => bankList;
 
   @override
   Future<PayoutAccountDto> saveAccount(
