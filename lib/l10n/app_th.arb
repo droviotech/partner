@@ -96,12 +96,29 @@
   "deviceLocation": "ตำแหน่งที่ตั้ง",
   "deviceWaterLevel": "ระดับน้ำ",
   "deviceTds": "ค่า TDS",
+  "deviceTdsRaw": "ค่า TDS น้ำดิบ",
+  "deviceTdsPure": "ค่า TDS น้ำบริสุทธิ์",
+  "deviceTdsMineral": "ค่า TDS น้ำแร่",
   "waterLevelHigh": "สูง",
   "waterLevelMedium": "ปานกลาง",
   "waterLevelLow": "ต่ำ",
-  "deviceRecentOrders": "คำสั่งซื้อน้ำล่าสุด",
+  "deviceRecentOrders": "คำสั่งซื้อน้ำ (ล่าสุด {count} รายการ)",
+  "@deviceRecentOrders": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "deviceActiveWorkOrders": "งานซ่อมที่ดำเนินอยู่",
-  "deviceHistoryWorkOrders": "ประวัติงานซ่อม",
+  "deviceHistoryWorkOrders": "ประวัติงานซ่อม (ล่าสุด {count} รายการ)",
+  "@deviceHistoryWorkOrders": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "startRepair": "แจ้งซ่อม",
   "viewAll": "ดูทั้งหมด",
   "orders": "คำสั่งซื้อน้ำ",
@@ -140,7 +157,7 @@
   "profitPayoutNotRegistered": "กรุณากรอกข้อมูลบัญชีรับเงินก่อนขอถอนเงิน",
   "profitPayoutNotReady": "บัญชีรับเงินยังไม่พร้อม กรุณาไปที่บัญชีรับเงินเพื่อดูสาเหตุ",
   "profitNoWithdrawable": "ยังมียอดถอนได้",
-  "profitActiveWithdrawal": "มีคำขอถอนเงินที่รออนุมัติหรือกำลังโอนอยู่",
+  "profitActiveWithdrawal": "มีคำขอถอนเงินที่ยังไม่เสร็จสิ้น",
   "profitPartnerDisabled": "บัญชีถูกระงับ ไม่สามารถถอนเงินได้",
   "profitBlockedGeneric": "ยังไม่สามารถขอถอนเงินได้ในขณะนี้",
   "profitNoBills": "ยังไม่มีคำสั่งซื้อส่วนแบ่ง",
@@ -292,13 +309,32 @@
   "icCardQueryAction": "ค้นหา",
   "icCardNormal": "ปกติ",
   "icCardDisabled": "ถูกระงับ",
+  "icCardPendingMatch": "รอจับคู่",
   "icCardBalance": "ยอดคงเหลือ",
   "icCardNegativeHint": "มียอดใช้เกินแบบออฟไลน์ รอการดูแลหลังการขาย",
   "icCardRecharge": "เติมเงิน",
   "icCardRechargeAmount": "จำนวนเงินเติม",
   "icCardCustomAmount": "กำหนดจำนวนเอง",
   "icCardRechargeNow": "เติมเงินตอนนี้",
-  "icCardRecentLedgers": "รายการล่าสุด",
+  "icCardRecentLedgers": "บันทึกรายการ (ล่าสุด {count} รายการ)",
+  "@icCardRecentLedgers": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "icCardLedgerTypeConsume": "ใช้จ่าย",
+  "icCardLedgerTypeRecharge": "เติมเงิน",
+  "icCardLedgerTypeIssue": "ออกบัตร",
+  "icCardLedgerTypeMatch": "จับคู่",
+  "icCardLedgerTypeDeduct": "หักยอด",
+  "icCardLedgerTypeRefund": "คืนเงิน",
+  "icCardLedgerTypeReverse": "กลับรายการ",
+  "icCardLedgerTypeDisable": "ระงับการใช้งาน",
+  "icCardLedgerTypeEnable": "เปิดใช้งาน",
+  "icCardLedgerTypeSystem": "ระบบ",
+  "icCardLedgerBalance": "ยอดคงเหลือ",
   "icCardNotFound": "ไม่พบหมายเลขบัตร",
   "icCardInvalid": "กรุณากรอกเลขบัตร 9 หลัก",
   "checkoutTitle": "ชำระเงิน",
@@ -314,6 +350,7 @@
   "checkoutSuccess": "ชำระเงินสำเร็จ",
   "checkoutFailed": "ชำระเงินไม่สำเร็จ",
   "checkoutTimeout": "หมดเวลาชำระเงิน",
+  "checkoutTimeoutHint": "การเติมเงินถูกยกเลิก",
   "checkoutSelectChannel": "กรุณาเลือกช่องทางชำระเงิน",
   "rechargeRecords": "ประวัติการเติมเงิน",
   "rechargeTotal": "ยอดเติมเงินสะสม",

@@ -118,6 +118,10 @@ String withdrawalStatusLabel(AppLocalizations l10n, String? status) {
   }
 }
 
+/// 提现记录是否展示打款金额：仅打款中 / 打款成功 / 打款失败展示，待审批与已驳回不展示
+bool withdrawalShowsPayAmount(String? status) =>
+    status == 'paying' || status == 'paid' || status == 'pay_failed';
+
 AppStatusTone withdrawalStatusTone(String? status) {
   switch (status) {
     case 'paying':

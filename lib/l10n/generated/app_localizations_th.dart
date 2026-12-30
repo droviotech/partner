@@ -259,6 +259,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String get deviceTds => 'ค่า TDS';
 
   @override
+  String get deviceTdsRaw => 'ค่า TDS น้ำดิบ';
+
+  @override
+  String get deviceTdsPure => 'ค่า TDS น้ำบริสุทธิ์';
+
+  @override
+  String get deviceTdsMineral => 'ค่า TDS น้ำแร่';
+
+  @override
   String get waterLevelHigh => 'สูง';
 
   @override
@@ -268,13 +277,17 @@ class AppLocalizationsTh extends AppLocalizations {
   String get waterLevelLow => 'ต่ำ';
 
   @override
-  String get deviceRecentOrders => 'คำสั่งซื้อน้ำล่าสุด';
+  String deviceRecentOrders(String count) {
+    return 'คำสั่งซื้อน้ำ (ล่าสุด $count รายการ)';
+  }
 
   @override
   String get deviceActiveWorkOrders => 'งานซ่อมที่ดำเนินอยู่';
 
   @override
-  String get deviceHistoryWorkOrders => 'ประวัติงานซ่อม';
+  String deviceHistoryWorkOrders(String count) {
+    return 'ประวัติงานซ่อม (ล่าสุด $count รายการ)';
+  }
 
   @override
   String get startRepair => 'แจ้งซ่อม';
@@ -365,8 +378,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get profitNoWithdrawable => 'ยังมียอดถอนได้';
 
   @override
-  String get profitActiveWithdrawal =>
-      'มีคำขอถอนเงินที่รออนุมัติหรือกำลังโอนอยู่';
+  String get profitActiveWithdrawal => 'มีคำขอถอนเงินที่ยังไม่เสร็จสิ้น';
 
   @override
   String get profitPartnerDisabled => 'บัญชีถูกระงับ ไม่สามารถถอนเงินได้';
@@ -730,6 +742,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get icCardDisabled => 'ถูกระงับ';
 
   @override
+  String get icCardPendingMatch => 'รอจับคู่';
+
+  @override
   String get icCardBalance => 'ยอดคงเหลือ';
 
   @override
@@ -748,7 +763,42 @@ class AppLocalizationsTh extends AppLocalizations {
   String get icCardRechargeNow => 'เติมเงินตอนนี้';
 
   @override
-  String get icCardRecentLedgers => 'รายการล่าสุด';
+  String icCardRecentLedgers(String count) {
+    return 'บันทึกรายการ (ล่าสุด $count รายการ)';
+  }
+
+  @override
+  String get icCardLedgerTypeConsume => 'ใช้จ่าย';
+
+  @override
+  String get icCardLedgerTypeRecharge => 'เติมเงิน';
+
+  @override
+  String get icCardLedgerTypeIssue => 'ออกบัตร';
+
+  @override
+  String get icCardLedgerTypeMatch => 'จับคู่';
+
+  @override
+  String get icCardLedgerTypeDeduct => 'หักยอด';
+
+  @override
+  String get icCardLedgerTypeRefund => 'คืนเงิน';
+
+  @override
+  String get icCardLedgerTypeReverse => 'กลับรายการ';
+
+  @override
+  String get icCardLedgerTypeDisable => 'ระงับการใช้งาน';
+
+  @override
+  String get icCardLedgerTypeEnable => 'เปิดใช้งาน';
+
+  @override
+  String get icCardLedgerTypeSystem => 'ระบบ';
+
+  @override
+  String get icCardLedgerBalance => 'ยอดคงเหลือ';
 
   @override
   String get icCardNotFound => 'ไม่พบหมายเลขบัตร';
@@ -794,6 +844,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get checkoutTimeout => 'หมดเวลาชำระเงิน';
+
+  @override
+  String get checkoutTimeoutHint => 'การเติมเงินถูกยกเลิก';
 
   @override
   String get checkoutSelectChannel => 'กรุณาเลือกช่องทางชำระเงิน';

@@ -5,6 +5,7 @@ import 'package:partner/app/di/get_it.dart';
 import 'package:partner/contracts/order/order_models.dart';
 import 'package:partner/core/design/app_colors.dart';
 import 'package:partner/core/design/app_metrics.dart';
+import 'package:partner/core/design/app_text_styles.dart';
 import 'package:partner/core/time/bangkok_time.dart';
 import 'package:partner/core/utils/money_format.dart';
 import 'package:partner/core/utils/volume_format.dart';
@@ -16,10 +17,17 @@ import 'package:partner/features/order/application/order_list_state.dart';
 import 'package:partner/l10n/generated/app_localizations.dart';
 
 class OrdersPage extends StatelessWidget {
-  const OrdersPage({super.key, this.deviceSn, this.initialDate, this.cubit});
+  const OrdersPage({
+    super.key,
+    this.deviceSn,
+    this.initialDate,
+    this.initialPreset,
+    this.cubit,
+  });
 
   final String? deviceSn;
   final String? initialDate;
+  final String? initialPreset;
   final OrderListCubit? cubit;
 
   @override
@@ -32,9 +40,12 @@ class OrdersPage extends StatelessWidget {
       );
     }
     return BlocProvider(
-      create: (_) =>
-          getIt<OrderListCubit>()
-            ..init(deviceSn: deviceSn, initialDate: initialDate),
+      create: (_) => getIt<OrderListCubit>()
+        ..init(
+          deviceSn: deviceSn,
+          initialDate: initialDate,
+          initialPreset: initialPreset,
+        ),
       child: _OrdersView(initialKeyword: deviceSn),
     );
   }
@@ -74,7 +85,6 @@ class _OrdersViewState extends State<_OrdersView> {
     _deviceController
       ..text = value
       ..selection = TextSelection.collapsed(offset: value.length);
-    setState(() {});
     await context.read<OrderListCubit>().setKeyword(value);
   }
 
@@ -105,33 +115,17 @@ class _OrdersViewState extends State<_OrdersView> {
                       child: TextField(
                         key: const ValueKey('order-device-search'),
                         controller: _deviceController,
+                        style: AppTextStyles.searchText,
                         textInputAction: TextInputAction.search,
-                        onChanged: (_) => setState(() {}),
                         onSubmitted: (value) =>
                             context.read<OrderListCubit>().setKeyword(value),
                         decoration: InputDecoration(
                           hintText: l10n.deviceSearchHint,
-                          prefixIcon: const Icon(Icons.search),
-                          suffixIcon: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (_deviceController.text.isNotEmpty)
-                                IconButton(
-                                  icon: const Icon(Icons.clear),
-                                  onPressed: () {
-                                    _deviceController.clear();
-                                    setState(() {});
-                                    context.read<OrderListCubit>().setKeyword(
-                                      '',
-                                    );
-                                  },
-                                ),
-                              IconButton(
-                                tooltip: l10n.scan,
-                                icon: const Icon(Icons.qr_code_scanner),
-                                onPressed: _scanDeviceCode,
-                              ),
-                            ],
+                          hintStyle: AppTextStyles.searchHint,
+                          suffixIcon: IconButton(
+                            tooltip: l10n.scan,
+                            icon: const Icon(Icons.qr_code),
+                            onPressed: _scanDeviceCode,
                           ),
                           suffixIconConstraints: const BoxConstraints(
                             minHeight: 48,

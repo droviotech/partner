@@ -17,6 +17,7 @@ class ICCardPaymentResultPage extends StatelessWidget {
     required this.paymentMethod,
     required this.paidAt,
     required this.paid,
+    this.timedOut = false,
   });
 
   final String cardNo;
@@ -25,6 +26,9 @@ class ICCardPaymentResultPage extends StatelessWidget {
   final String paymentMethod;
   final String paidAt;
   final bool paid;
+
+  /// 支付倒计时结束、待支付订单已取消的支付超时状态
+  final bool timedOut;
 
   void _back(BuildContext context) {
     final router = GoRouter.maybeOf(context);
@@ -51,7 +55,16 @@ class ICCardPaymentResultPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final color = paid ? AppColors.success : AppColors.error;
+    final isTimeout = !paid && timedOut;
+    final color = paid
+        ? AppColors.success
+        : (isTimeout ? AppColors.textSecondary : AppColors.error);
+    final icon = paid
+        ? Icons.check_circle_outline
+        : (isTimeout ? Icons.timer_off_outlined : Icons.error_outline);
+    final title = paid
+        ? l10n.checkoutSuccess
+        : (isTimeout ? l10n.checkoutTimeout : l10n.checkoutFailed);
     final channelLabel = rechargeChannelLabel(l10n, paymentMethod);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.checkoutResultTitle)),
@@ -62,14 +75,10 @@ class ICCardPaymentResultPage extends StatelessWidget {
             contentPadding: const EdgeInsets.fromLTRB(14, 24, 14, 14),
             child: Column(
               children: [
-                Icon(
-                  paid ? Icons.check_circle_outline : Icons.error_outline,
-                  size: 48,
-                  color: color,
-                ),
+                Icon(icon, size: 48, color: color),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  paid ? l10n.checkoutSuccess : l10n.checkoutFailed,
+                  title,
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -79,7 +88,9 @@ class ICCardPaymentResultPage extends StatelessWidget {
                 if (!paid) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    l10n.checkoutPayFailedHint,
+                    isTimeout
+                        ? l10n.checkoutTimeoutHint
+                        : l10n.checkoutPayFailedHint,
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
@@ -106,19 +117,23 @@ class ICCardPaymentResultPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
-          if (!paid) ...[
+          if (paid)
+            AppPrimaryButton(label: l10n.back, onPressed: () => _back(context))
+          else if (isTimeout)
+            AppPrimaryButton(
+              key: const ValueKey('checkout-result-timeout-back'),
+              label: l10n.back,
+              onPressed: () => _back(context),
+            )
+          else ...[
             AppPrimaryButton(
               key: const ValueKey('checkout-result-retry'),
               label: l10n.checkoutRetry,
               onPressed: () => _retry(context),
             ),
             const SizedBox(height: AppSpacing.sm),
-            TextButton(
-              onPressed: () => _back(context),
-              child: Text(l10n.checkoutReturnToQuery),
-            ),
-          ] else
-            AppPrimaryButton(label: l10n.back, onPressed: () => _back(context)),
+            TextButton(onPressed: () => _back(context), child: Text(l10n.back)),
+          ],
         ],
       ),
     );

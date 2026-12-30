@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:partner/contracts/ic_card/ic_card_models.dart';
 import 'package:partner/core/routing/app_route_observer.dart';
+import 'package:partner/core/widgets/app_status_chip.dart';
 import 'package:partner/features/ic_card/application/ic_card_checkout_cubit.dart';
 import 'package:partner/features/ic_card/application/ic_card_cubit.dart';
 import 'package:partner/features/ic_card/presentation/ic_card_checkout_page.dart';
@@ -170,5 +171,150 @@ void main() {
     // 1 次收银台复核卡状态 + 1 次查询页查询 + 1 次返回查询页刷新
     expect(repository.queryCalls, 3);
     expect(find.text('฿150'), findsOneWidget);
+  });
+
+  testWidgets('待匹配卡展示待匹配标签而不是已停用，停用卡仍展示已停用', (tester) async {
+    final pending = FakeICCardRepository()
+      ..card = const ICCardDto(
+        cardNo: '111222333',
+        status: 'pending_match',
+        balanceCents: 0,
+        canRecharge: false,
+        recentLedgers: [],
+      );
+    final pendingCubit = ICCardCubit(repository: pending);
+    addTearDown(pendingCubit.close);
+    await pendingCubit.query('111222333');
+
+    await tester.pumpWidget(_app(ICCardPage(cubit: pendingCubit)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('待匹配'), findsOneWidget);
+    expect(find.text('已停用'), findsNothing);
+    expect(find.text('该卡当前状态不可充值'), findsOneWidget);
+
+    final disabled = FakeICCardRepository()
+      ..card = const ICCardDto(
+        cardNo: '111222333',
+        status: 'disabled',
+        balanceCents: 0,
+        canRecharge: false,
+        recentLedgers: [],
+      );
+    final disabledCubit = ICCardCubit(repository: disabled);
+    addTearDown(disabledCubit.close);
+    await disabledCubit.query('111222333');
+
+    await tester.pumpWidget(_app(ICCardPage(cubit: disabledCubit)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('已停用'), findsOneWidget);
+    expect(find.text('待匹配'), findsNothing);
+  });
+
+  testWidgets('台账记录类型按多语言展示，停用与启用不再归入系统', (tester) async {
+    final repository = FakeICCardRepository()
+      ..card = const ICCardDto(
+        cardNo: '123456789',
+        status: 'enabled',
+        balanceCents: 5000,
+        canRecharge: true,
+        recentLedgers: [
+          ICCardLedgerDto(
+            type: 'disable',
+            amountCents: 0,
+            balanceCents: 5000,
+            occurredAt: '2026-12-29T02:00:00Z',
+            remark: '',
+          ),
+          ICCardLedgerDto(
+            type: 'enable',
+            amountCents: 0,
+            balanceCents: 5000,
+            occurredAt: '2026-12-28T02:00:00Z',
+            remark: '',
+          ),
+          ICCardLedgerDto(
+            type: 'recharge',
+            amountCents: 5000,
+            balanceCents: 5000,
+            occurredAt: '2026-12-27T02:00:00Z',
+            remark: '',
+          ),
+        ],
+      );
+    final cubit = ICCardCubit(repository: repository);
+    addTearDown(cubit.close);
+    await cubit.query('123456789');
+
+    await tester.pumpWidget(_app(ICCardPage(cubit: cubit)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('台账记录（最近 10 条）'), findsOneWidget);
+    expect(find.text('停用'), findsOneWidget);
+    expect(find.text('启用'), findsOneWidget);
+    expect(find.text('系统'), findsNothing);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('th'),
+        supportedLocales: const [
+          Locale('th'),
+          Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: ICCardPage(cubit: cubit),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('บันทึกรายการ (ล่าสุด 10 รายการ)'), findsOneWidget);
+    expect(find.text('ระงับการใช้งาน'), findsOneWidget);
+    expect(find.text('เปิดใช้งาน'), findsOneWidget);
+  });
+
+  testWidgets('台账记录摘要展示在类型标签后，时间单独一行', (tester) async {
+    final repository = FakeICCardRepository()
+      ..card = const ICCardDto(
+        cardNo: '123456789',
+        status: 'enabled',
+        balanceCents: 5000,
+        canRecharge: true,
+        recentLedgers: [
+          ICCardLedgerDto(
+            type: 'recharge',
+            amountCents: 5000,
+            balanceCents: 5000,
+            occurredAt: '2026-12-27T02:00:00Z',
+            remark: '在线充值',
+          ),
+        ],
+      );
+    final cubit = ICCardCubit(repository: repository);
+    addTearDown(cubit.close);
+    await cubit.query('123456789');
+
+    await tester.pumpWidget(_app(ICCardPage(cubit: cubit)));
+    await tester.pumpAndSettle();
+
+    final chip = find.descendant(
+      of: find.byType(AppStatusChip),
+      matching: find.text('充值'),
+    );
+    final remark = find.text('在线充值');
+    expect(chip, findsOneWidget);
+    expect(remark, findsOneWidget);
+    expect(
+      (tester.getCenter(remark).dy - tester.getCenter(chip).dy).abs(),
+      lessThan(6),
+    );
+    expect(find.textContaining('· 在线充值'), findsNothing);
+
+    final time = find.text('2026-12-27 09:00');
+    expect(time, findsOneWidget);
+    expect(
+      tester.getTopLeft(time).dy,
+      greaterThan(tester.getTopLeft(remark).dy),
+    );
   });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:partner/core/design/app_colors.dart';
 import 'package:partner/core/design/app_metrics.dart';
+import 'package:partner/core/design/app_text_styles.dart';
 import 'package:partner/core/widgets/app_bottom_sheet_header.dart';
 import 'package:partner/core/widgets/app_empty_state.dart';
 
@@ -125,10 +126,11 @@ class _AppFilterSheetBodyState<T> extends State<_AppFilterSheetBody<T>> {
             child: TextField(
               key: const ValueKey('app-filter-search'),
               controller: _search,
+              style: AppTextStyles.searchText,
               autofocus: false,
               decoration: InputDecoration(
                 hintText: widget.searchHint,
-                prefixIcon: const Icon(Icons.search),
+                hintStyle: AppTextStyles.searchHint,
               ),
               onChanged: (value) => setState(() => _query = value.trim()),
             ),

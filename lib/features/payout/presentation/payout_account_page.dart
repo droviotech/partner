@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:partner/app/di/get_it.dart';
 import 'package:partner/contracts/common/finance_status.dart';
 import 'package:partner/contracts/payout/payout_models.dart';
@@ -306,6 +307,12 @@ class _PayoutFormState extends State<_PayoutForm> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(l10n.payoutSaved)));
+      // 保存成功后回到上级页面（「我的」/「分润订单」），由上级页面刷新收款账户摘要
+      if (context.canPop()) {
+        context.pop(true);
+      } else {
+        context.go('/');
+      }
     } else {
       ScaffoldMessenger.of(
         context,

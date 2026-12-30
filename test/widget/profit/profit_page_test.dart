@@ -58,6 +58,43 @@ void main() {
     expect(find.text('本周'), findsOneWidget);
   });
 
+  testWidgets('收款账户未就绪时收款账户入口水平居中', (tester) async {
+    final repository = FakeProfitRepository()
+      ..summary = const FinanceSummaryDto(
+        unsettledCents: 50000,
+        settlingCents: 0,
+        appliableCents: 50000,
+        settledCents: 0,
+        minWithdrawCents: 10000,
+        withdrawalEligibility: EligibilityDto(
+          eligible: false,
+          blockers: ['payout_not_ready'],
+        ),
+        payoutReadiness: PayoutReadinessDto(
+          ready: false,
+          blockers: ['payout_inactive'],
+        ),
+      );
+    final profitCubit = ProfitCubit(repository: repository);
+    await profitCubit.load();
+    final applyCubit = WithdrawalApplyCubit(
+      repository: FakeWithdrawalRepository(),
+    );
+    addTearDown(profitCubit.close);
+    addTearDown(applyCubit.close);
+
+    await tester.pumpWidget(
+      _app(ProfitPage(cubit: profitCubit, applyCubit: applyCubit)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('收款账户未就绪，请前往收款账户查看原因'), findsOneWidget);
+    final link = find.text('收款账户');
+    expect(link, findsOneWidget);
+    final pageCenterX = tester.getSize(find.byType(ProfitPage)).width / 2;
+    expect(tester.getCenter(link).dx, closeTo(pageCenterX, 1));
+  });
+
   testWidgets('申请提现禁用时只展示一条居中的禁用原因', (tester) async {
     final repository = FakeProfitRepository()
       ..summary = const FinanceSummaryDto(
@@ -85,10 +122,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('已有待审批或打款中的提现申请'), findsOneWidget);
+    expect(find.text('已有未结清的提现申请'), findsOneWidget);
     expect(find.textContaining('低于提现门槛'), findsNothing);
     expect(find.textContaining('最低提现金额'), findsNothing);
-    final blocker = tester.widget<Text>(find.text('已有待审批或打款中的提现申请'));
+    final blocker = tester.widget<Text>(find.text('已有未结清的提现申请'));
     expect(blocker.textAlign, TextAlign.center);
   });
 }

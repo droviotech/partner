@@ -82,12 +82,29 @@
   "deviceLocation": "投放位置",
   "deviceWaterLevel": "水位",
   "deviceTds": "TDS",
+  "deviceTdsRaw": "原水 TDS",
+  "deviceTdsPure": "纯水 TDS",
+  "deviceTdsMineral": "矿化水 TDS",
   "waterLevelHigh": "高",
   "waterLevelMedium": "中",
   "waterLevelLow": "低",
-  "deviceRecentOrders": "最近取水订单",
+  "deviceRecentOrders": "取水订单（最近 {count} 条）",
+  "@deviceRecentOrders": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "deviceActiveWorkOrders": "进行中报修",
-  "deviceHistoryWorkOrders": "历史报修",
+  "deviceHistoryWorkOrders": "历史工单（最近 {count} 条）",
+  "@deviceHistoryWorkOrders": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "startRepair": "发起报修",
   "viewAll": "查看全部",
   "orders": "取水订单",
@@ -116,7 +133,7 @@
   "profitPayoutNotRegistered": "请先填写收款信息后再申请提现",
   "profitPayoutNotReady": "收款账户未就绪，请前往收款账户查看原因",
   "profitNoWithdrawable": "暂无可提现金额",
-  "profitActiveWithdrawal": "已有待审批或打款中的提现申请",
+  "profitActiveWithdrawal": "已有未结清的提现申请",
   "profitPartnerDisabled": "账号已停用，暂不能提现",
   "profitBlockedGeneric": "当前暂不能申请提现",
   "profitNoBills": "暂无分润订单",
@@ -234,13 +251,32 @@
   "icCardQueryAction": "查询",
   "icCardNormal": "正常",
   "icCardDisabled": "已停用",
+  "icCardPendingMatch": "待匹配",
   "icCardBalance": "当前余额",
   "icCardNegativeHint": "存在离线超额消费，待人工售后处理",
   "icCardRecharge": "充值",
   "icCardRechargeAmount": "充值金额",
   "icCardCustomAmount": "自定义金额",
   "icCardRechargeNow": "立即充值",
-  "icCardRecentLedgers": "最近台账",
+  "icCardRecentLedgers": "台账记录（最近 {count} 条）",
+  "@icCardRecentLedgers": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "icCardLedgerTypeConsume": "消费",
+  "icCardLedgerTypeRecharge": "充值",
+  "icCardLedgerTypeIssue": "开卡",
+  "icCardLedgerTypeMatch": "匹配",
+  "icCardLedgerTypeDeduct": "扣减",
+  "icCardLedgerTypeRefund": "退款",
+  "icCardLedgerTypeReverse": "冲正",
+  "icCardLedgerTypeDisable": "停用",
+  "icCardLedgerTypeEnable": "启用",
+  "icCardLedgerTypeSystem": "系统",
+  "icCardLedgerBalance": "余额",
   "icCardNotFound": "卡号不存在",
   "icCardInvalid": "请输入 9 位数字卡号",
   "checkoutTitle": "收银台",
@@ -256,6 +292,7 @@
   "checkoutSuccess": "支付成功",
   "checkoutFailed": "支付失败",
   "checkoutTimeout": "支付超时",
+  "checkoutTimeoutHint": "充值已取消",
   "checkoutSelectChannel": "请选择支付渠道",
   "rechargeRecords": "充值记录",
   "rechargeTotal": "累计充值金额",

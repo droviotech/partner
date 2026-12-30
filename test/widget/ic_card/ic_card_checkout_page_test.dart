@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:partner/contracts/ic_card/ic_card_models.dart';
 import 'package:partner/features/ic_card/application/ic_card_checkout_cubit.dart';
 import 'package:partner/features/ic_card/presentation/ic_card_checkout_page.dart';
+import 'package:partner/features/ic_card/presentation/ic_card_payment_result_page.dart';
 import 'package:partner/l10n/generated/app_localizations.dart';
 
 import '../../support/fake_repositories.dart';
@@ -78,7 +79,7 @@ void main() {
     await cubit.close();
   });
 
-  testWidgets('倒计时结束取消待支付订单并返回上一页', (tester) async {
+  testWidgets('倒计时结束取消待支付订单并进入支付结果超时页', (tester) async {
     final repository = _RecordingICCardRepository();
     final cubit = ICCardCheckoutCubit(repository: repository)
       ..init(cardNo: '123456789', amountCents: 10000)
@@ -105,6 +106,19 @@ void main() {
             cardNo: '123456789',
             amountCents: 10000,
             cubit: cubit,
+          ),
+        ),
+        GoRoute(
+          path: '/ic-card/result',
+          builder: (context, state) => ICCardPaymentResultPage(
+            cardNo: state.uri.queryParameters['card'] ?? '',
+            amountCents:
+                int.tryParse(state.uri.queryParameters['amount'] ?? '') ?? 0,
+            orderNo: state.uri.queryParameters['order'] ?? '',
+            paymentMethod: state.uri.queryParameters['channel'] ?? '',
+            paidAt: state.uri.queryParameters['paid_at'] ?? '',
+            paid: state.uri.queryParameters['paid'] == '1',
+            timedOut: state.uri.queryParameters['timeout'] == '1',
           ),
         ),
       ],
@@ -139,6 +153,11 @@ void main() {
 
     expect(repository.cancelledOrders, ['RC202612210001']);
     expect(cubit.state.status, CheckoutStatus.timeout);
-    expect(find.text('打开发起充值'), findsOneWidget);
+    expect(find.byType(ICCardPaymentResultPage), findsOneWidget);
+    expect(find.text('支付超时'), findsOneWidget);
+    expect(find.text('充值已取消'), findsOneWidget);
+    expect(find.text('返回'), findsOneWidget);
+    expect(find.text('重试'), findsNothing);
+    expect(find.text('打开发起充值'), findsNothing);
   });
 }

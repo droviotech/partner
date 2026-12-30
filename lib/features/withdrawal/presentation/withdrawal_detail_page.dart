@@ -93,13 +93,10 @@ class _WithdrawalDetailView extends StatelessWidget {
                         label: l10n.withdrawalAppliedAmount,
                         value: formatBaht(detail.appliedAmountCents),
                       ),
-                      if (detail.payAmountCents > 0 ||
-                          detail.approvedAmountCents > 0)
+                      if (withdrawalShowsPayAmount(detail.status))
                         AppInfoRow(
                           label: l10n.withdrawalPayAmount,
-                          value: detail.payAmountCents > 0
-                              ? formatBaht(detail.payAmountCents)
-                              : '—',
+                          value: formatBaht(detail.payAmountCents),
                         ),
                       if (detail.providerTransferNo.isNotEmpty)
                         AppInfoRow(

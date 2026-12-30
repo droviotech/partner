@@ -6,7 +6,9 @@ import 'package:partner/app/router/app_router.dart';
 import 'package:partner/contracts/auth/auth_models.dart';
 import 'package:partner/contracts/auth/auth_repository.dart';
 import 'package:partner/contracts/device/device_models.dart';
+import 'package:partner/contracts/common/finance_status.dart';
 import 'package:partner/contracts/payout/payout_models.dart';
+import 'package:partner/contracts/profit/profit_models.dart';
 import 'package:partner/core/auth/auth_token_provider.dart';
 import 'package:partner/core/auth/session_events.dart';
 import 'package:partner/core/auth/session_store.dart';
@@ -129,6 +131,7 @@ void main() {
   late FakeSessionStore sessionStore;
   late FakeDeviceRepository deviceRepository;
   late FakePayoutRepository payoutRepository;
+  late FakeProfitRepository profitRepository;
 
   setUp(() async {
     await getIt.reset();
@@ -140,7 +143,7 @@ void main() {
     );
     deviceRepository = FakeDeviceRepository();
     final messages = FakeMessageRepository();
-    final profit = FakeProfitRepository();
+    profitRepository = FakeProfitRepository();
     payoutRepository = FakePayoutRepository();
     final workOrders = FakeWorkOrderRepository();
     final icCards = FakeICCardRepository();
@@ -170,9 +173,11 @@ void main() {
           deviceRepository: deviceRepository,
         ),
       )
-      ..registerFactory<ProfitCubit>(() => ProfitCubit(repository: profit))
+      ..registerFactory<ProfitCubit>(
+        () => ProfitCubit(repository: profitRepository),
+      )
       ..registerFactory<BillDetailCubit>(
-        () => BillDetailCubit(repository: profit),
+        () => BillDetailCubit(repository: profitRepository),
       )
       ..registerFactory<WithdrawalCubit>(
         () => WithdrawalCubit(repository: withdrawals),
@@ -186,7 +191,7 @@ void main() {
       ..registerFactory<PayoutAccountCubit>(
         () => PayoutAccountCubit(
           payoutRepository: payoutRepository,
-          profitRepository: profit,
+          profitRepository: profitRepository,
         ),
       )
       ..registerFactory<WorkOrderListCubit>(
@@ -304,6 +309,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(DeviceDetailPage), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('历史工单（最近 5 条）'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('取水订单（最近 3 条）'), findsOneWidget);
+    expect(find.text('历史工单（最近 5 条）'), findsOneWidget);
 
     appRouter.router.go('/profit');
     await tester.pumpAndSettle();
@@ -407,6 +419,60 @@ void main() {
     appRouter.dispose();
   });
 
+  testWidgets('我的页面收款账户只展示状态标签，不重复展示未就绪提示', (tester) async {
+    final current = payoutRepository.account;
+    payoutRepository.account = PayoutAccountDto(
+      partnerId: current.partnerId,
+      registered: true,
+      recipientType: 'individual',
+      recipientName: '测试机主',
+      bankCode: 'kbank',
+      bankName: '开泰银行',
+      accountLast4: '1234',
+      holderName: '测试机主',
+      email: '',
+      hasTaxId: false,
+      verifyStatus: 'verified',
+      providerActive: false,
+      providerFailureCode: '',
+      providerSyncedAt: '',
+      providerRequirements: current.providerRequirements,
+      changeLog: current.changeLog,
+      updatedAt: current.updatedAt,
+      updatedByName: current.updatedByName,
+      providerExtra: current.providerExtra,
+    );
+    profitRepository.summary = const FinanceSummaryDto(
+      unsettledCents: 50000,
+      settlingCents: 0,
+      appliableCents: 50000,
+      settledCents: 0,
+      minWithdrawCents: 10000,
+      withdrawalEligibility: EligibilityDto(
+        eligible: false,
+        blockers: ['payout_not_ready'],
+      ),
+      payoutReadiness: PayoutReadinessDto(
+        ready: false,
+        blockers: ['payout_inactive'],
+      ),
+    );
+
+    final appRouter = await pumpApp(
+      tester,
+      authenticated: true,
+      locale: const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+    );
+
+    await tester.tap(find.byIcon(Icons.person_outline));
+    await tester.pumpAndSettle();
+
+    expect(find.text('未激活'), findsOneWidget);
+    expect(find.text('收款账户未激活'), findsNothing);
+
+    appRouter.dispose();
+  });
+
   testWidgets('首页设备统计点击后跳到设备列表并应用对应筛选', (tester) async {
     final appRouter = await pumpApp(
       tester,
@@ -459,7 +525,7 @@ void main() {
 
     expect(find.text('全部归属'), findsNothing);
     expect(find.text('租赁'), findsNothing);
-    expect(find.byIcon(Icons.qr_code_scanner), findsOneWidget);
+    expect(find.byIcon(Icons.qr_code), findsOneWidget);
     final onlineChip = find.descendant(
       of: find.byType(AppStatusChip),
       matching: find.text('在线'),
@@ -471,8 +537,13 @@ void main() {
     expect(tester.getTopLeft(onlineChip).dy, closeTo(nameTop, 8));
     expect(tester.getTopLeft(find.text('待机')).dy, closeTo(nameTop, 8));
 
+    expect(find.text('水位'), findsOneWidget);
+    expect(find.text('高'), findsOneWidget);
+    final waterLabelTop = tester.getTopLeft(find.text('水位')).dy;
     final todayLabelTop = tester.getTopLeft(find.text('今日售水')).dy;
     final tenureLabelTop = tester.getTopLeft(find.text('累计售水')).dy;
+    expect(waterLabelTop, closeTo(todayLabelTop, 4));
+    expect(tester.getTopLeft(find.text('高')).dy, closeTo(waterLabelTop, 4));
     expect(tester.getTopLeft(find.text('3 L')).dy, closeTo(todayLabelTop, 4));
     expect(
       tester.getTopLeft(find.text('120 L')).dy,
@@ -498,7 +569,9 @@ void main() {
       workOrders: const [],
       waterLevel: 'high',
       waterLevelMl: 85000,
+      tdsRaw: 120,
       tdsPure: 12,
+      tdsMineral: 45,
     );
     final appRouter = await pumpApp(
       tester,
@@ -516,8 +589,12 @@ void main() {
     expect(find.text('发起报修'), findsOneWidget);
     expect(find.text('水位'), findsOneWidget);
     expect(find.text('高'), findsOneWidget);
-    expect(find.text('TDS'), findsOneWidget);
+    expect(find.text('原水 TDS'), findsOneWidget);
+    expect(find.text('纯水 TDS'), findsOneWidget);
+    expect(find.text('矿化水 TDS'), findsOneWidget);
+    expect(find.text('120 ppm'), findsOneWidget);
     expect(find.text('12 ppm'), findsOneWidget);
+    expect(find.text('45 ppm'), findsOneWidget);
 
     deviceRepository.detail = PartnerDeviceDetailDto(
       device: deviceRepository.devices.first,

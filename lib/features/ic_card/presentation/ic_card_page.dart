@@ -8,12 +8,16 @@ import 'package:partner/app/di/get_it.dart';
 import 'package:partner/contracts/ic_card/ic_card_models.dart';
 import 'package:partner/core/design/app_colors.dart';
 import 'package:partner/core/design/app_metrics.dart';
+import 'package:partner/core/design/app_text_styles.dart';
 import 'package:partner/core/routing/app_route_observer.dart';
 import 'package:partner/core/time/bangkok_time.dart';
 import 'package:partner/core/utils/money_format.dart';
 import 'package:partner/core/widgets/widgets.dart';
 import 'package:partner/features/ic_card/application/ic_card_cubit.dart';
 import 'package:partner/l10n/generated/app_localizations.dart';
+
+/// 合作端 IC 卡查询只返回最近 10 条台账（后端 PartnerCard 固定取 10 条）
+const _recentLedgerLimit = 10;
 
 class ICCardPage extends StatelessWidget {
   const ICCardPage({super.key, this.cubit});
@@ -112,26 +116,38 @@ class _ICCardViewState extends State<_ICCardView> with RouteAware {
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
-              TextField(
-                controller: _cardController,
-                keyboardType: TextInputType.number,
-                maxLength: 9,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                onChanged: (_) {
-                  if (_inputError != null) {
-                    setState(() => _inputError = null);
-                  }
-                },
-                onSubmitted: (_) => _query(),
-                decoration: InputDecoration(
-                  hintText: l10n.icCardHint,
-                  counterText: '',
-                  errorText: _inputError,
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.search),
-                    onPressed: _query,
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _cardController,
+                      style: AppTextStyles.searchText,
+                      keyboardType: TextInputType.number,
+                      maxLength: 9,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      onChanged: (_) {
+                        if (_inputError != null) {
+                          setState(() => _inputError = null);
+                        }
+                      },
+                      onSubmitted: (_) => _query(),
+                      decoration: InputDecoration(
+                        hintText: l10n.icCardHint,
+                        hintStyle: AppTextStyles.searchHint,
+                        counterText: '',
+                        errorText: _inputError,
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(width: AppSpacing.sm),
+                  SizedBox(
+                    height: 48,
+                    child: FilledButton(
+                      onPressed: _query,
+                      child: Text(l10n.icCardQueryAction),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.lg),
               if (state.loading)
@@ -253,7 +269,7 @@ class _ICCardViewState extends State<_ICCardView> with RouteAware {
                 ],
                 const SizedBox(height: AppSpacing.lg),
                 AppSectionCard(
-                  title: l10n.icCardRecentLedgers,
+                  title: l10n.icCardRecentLedgers('$_recentLedgerLimit'),
                   child: card.recentLedgers.isEmpty
                       ? Text(
                           l10n.noData,
@@ -302,10 +318,14 @@ class _CardSummary extends StatelessWidget {
                 ),
               ),
               AppStatusChip(
-                label: card.canRecharge
+                label: card.status == 'pending_match'
+                    ? l10n.icCardPendingMatch
+                    : card.canRecharge
                     ? l10n.icCardNormal
                     : l10n.icCardDisabled,
-                tone: card.canRecharge
+                tone: card.status == 'pending_match'
+                    ? AppStatusTone.warning
+                    : card.canRecharge
                     ? AppStatusTone.success
                     : AppStatusTone.neutral,
               ),
@@ -348,8 +368,27 @@ class _LedgerRow extends StatelessWidget {
 
   final ICCardLedgerDto ledger;
 
+  (String, AppStatusTone) _typePresentation(AppLocalizations l10n) {
+    return switch (ledger.type) {
+      'consume' => (l10n.icCardLedgerTypeConsume, AppStatusTone.purple),
+      'recharge' => (l10n.icCardLedgerTypeRecharge, AppStatusTone.info),
+      'issue' => (l10n.icCardLedgerTypeIssue, AppStatusTone.success),
+      'match' => (l10n.icCardLedgerTypeMatch, AppStatusTone.info),
+      'deduct' => (l10n.icCardLedgerTypeDeduct, AppStatusTone.warning),
+      'refund' => (l10n.icCardLedgerTypeRefund, AppStatusTone.success),
+      'reverse' => (l10n.icCardLedgerTypeReverse, AppStatusTone.danger),
+      'disable' => (l10n.icCardLedgerTypeDisable, AppStatusTone.neutral),
+      'enable' => (l10n.icCardLedgerTypeEnable, AppStatusTone.success),
+      _ => (l10n.icCardLedgerTypeSystem, AppStatusTone.neutral),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final (typeLabel, typeTone) = _typePresentation(l10n);
+    final time = formatBangkokDateTimeString(ledger.occurredAt);
+    final remark = ledger.remark.trim();
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Row(
@@ -359,13 +398,28 @@ class _LedgerRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  ledger.remark.isEmpty ? ledger.type : ledger.remark,
-                  style: const TextStyle(fontSize: 13),
+                Row(
+                  children: [
+                    AppStatusChip(label: typeLabel, tone: typeTone),
+                    if (remark.isNotEmpty) ...[
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(
+                        child: Text(
+                          remark,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
-                  formatBangkokDateTimeString(ledger.occurredAt),
+                  time,
                   style: const TextStyle(
                     fontSize: 11,
                     color: AppColors.textTertiary,
@@ -374,6 +428,7 @@ class _LedgerRow extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(width: AppSpacing.sm),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -388,7 +443,7 @@ class _LedgerRow extends StatelessWidget {
                 ),
               ),
               Text(
-                formatBaht(ledger.balanceCents),
+                '${l10n.icCardLedgerBalance} ${formatBaht(ledger.balanceCents)}',
                 style: const TextStyle(
                   fontSize: 11,
                   color: AppColors.textSecondary,

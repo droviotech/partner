@@ -15,6 +15,14 @@ import 'package:partner/features/common/presentation/partner_labels.dart';
 import 'package:partner/features/device/application/device_detail_cubit.dart';
 import 'package:partner/l10n/generated/app_localizations.dart';
 
+/// 设备详情只预览最近 3 条取水订单（后端 DeviceDetail 固定取 3 条）
+const _recentOrdersLimit = 3;
+
+/// 设备详情只预览最近 5 条已完成 / 已关闭工单
+const _historyWorkOrdersLimit = 5;
+
+String _tdsText(int? ppm) => ppm == null ? '—' : '$ppm ppm';
+
 class DeviceDetailPage extends StatelessWidget {
   const DeviceDetailPage({super.key, required this.deviceId, this.cubit});
 
@@ -91,7 +99,7 @@ class _DeviceDetailView extends StatelessWidget {
     // 设备详情只预览最近 5 条已完成/已关闭工单，按后端创建时间倒序取前 5 条
     final history = detail.workOrders
         .where((wo) => wo.status != 'pending' && wo.status != 'processing')
-        .take(5)
+        .take(_historyWorkOrdersLimit)
         .toList(growable: false);
     final regionLabel = detail.regionPath?.localizedLabel(isThai) ?? '';
     return ListView(
@@ -154,8 +162,16 @@ class _DeviceDetailView extends StatelessWidget {
                 value: waterLevelLabel(l10n, detail.waterLevel),
               ),
               AppInfoRow(
-                label: l10n.deviceTds,
-                value: detail.tdsPure == null ? '—' : '${detail.tdsPure} ppm',
+                label: l10n.deviceTdsRaw,
+                value: _tdsText(detail.tdsRaw),
+              ),
+              AppInfoRow(
+                label: l10n.deviceTdsPure,
+                value: _tdsText(detail.tdsPure),
+              ),
+              AppInfoRow(
+                label: l10n.deviceTdsMineral,
+                value: _tdsText(detail.tdsMineral),
               ),
             ],
           ),
@@ -179,7 +195,7 @@ class _DeviceDetailView extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         AppSectionCard(
-          title: l10n.deviceRecentOrders,
+          title: l10n.deviceRecentOrders('$_recentOrdersLimit'),
           child: detail.recentOrders.isEmpty
               ? Text(
                   l10n.noOrders,
@@ -219,7 +235,7 @@ class _DeviceDetailView extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         AppSectionCard(
-          title: l10n.deviceHistoryWorkOrders,
+          title: l10n.deviceHistoryWorkOrders('$_historyWorkOrdersLimit'),
           child: history.isEmpty
               ? Text(
                   l10n.noWorkOrders,

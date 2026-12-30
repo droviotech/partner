@@ -20,16 +20,40 @@ class OrderListCubit extends SafeCubit<OrderListState> {
   static const _pageSize = 20;
   int _page = 1;
 
-  Future<void> init({String? deviceSn, String? initialDate}) async {
+  Future<void> init({
+    String? deviceSn,
+    String? initialDate,
+    String? initialPreset,
+  }) async {
     final date = initialDate?.trim() ?? '';
+    final requested = _presetOf(initialPreset);
+
+    final DateRangePreset preset;
+    if (requested == null) {
+      preset = date.isEmpty ? DateRangePreset.all : DateRangePreset.custom;
+    } else if (requested == DateRangePreset.custom && date.isEmpty) {
+      preset = DateRangePreset.all;
+    } else {
+      preset = requested;
+    }
+
+    final range = preset == DateRangePreset.custom
+        ? BusinessDateRange(
+            start: date.isEmpty ? null : date,
+            end: date.isEmpty ? null : date,
+          )
+        : resolveBusinessDateRange(preset);
+
     emit(
       state.copyWith(
         keyword: deviceSn?.trim() ?? '',
         clearDevice: true,
-        preset: date.isEmpty ? DateRangePreset.all : DateRangePreset.custom,
-        startDate: date.isEmpty ? null : date,
-        endDate: date.isEmpty ? null : date,
-        clearCustomDates: date.isEmpty,
+        preset: preset,
+        startDate: range.start,
+        endDate: range.end,
+        clearCustomDates: range.start == null && range.end == null,
+        loading: true,
+        clearError: true,
       ),
     );
     try {
@@ -39,6 +63,15 @@ class OrderListCubit extends SafeCubit<OrderListState> {
       // 设备下拉加载失败不影响订单列表本身
     }
     await load();
+  }
+
+  DateRangePreset? _presetOf(String? value) {
+    final key = value?.trim() ?? '';
+    if (key.isEmpty) return null;
+    for (final preset in DateRangePreset.values) {
+      if (preset.name == key) return preset;
+    }
+    return null;
   }
 
   Future<void> load() async {

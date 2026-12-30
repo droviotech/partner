@@ -67,6 +67,7 @@ class AppRouter {
           (state) => OrdersPage(
             deviceSn: state.uri.queryParameters['device'],
             initialDate: state.uri.queryParameters['date'],
+            initialPreset: state.uri.queryParameters['preset'],
           ),
         ),
         _page('/profit', (state) => const ProfitPage()),
@@ -126,6 +127,7 @@ class AppRouter {
             paymentMethod: state.uri.queryParameters['channel'] ?? '',
             paidAt: state.uri.queryParameters['paid_at'] ?? '',
             paid: state.uri.queryParameters['paid'] == '1',
+            timedOut: state.uri.queryParameters['timeout'] == '1',
           ),
         ),
         _page('/ic-card/recharges', (state) => const ICCardRechargesPage()),

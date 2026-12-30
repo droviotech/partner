@@ -5,6 +5,7 @@ import 'package:partner/app/di/get_it.dart';
 import 'package:partner/contracts/withdrawal/withdrawal_models.dart';
 import 'package:partner/core/design/app_colors.dart';
 import 'package:partner/core/design/app_metrics.dart';
+import 'package:partner/core/design/app_text_styles.dart';
 import 'package:partner/core/time/bangkok_time.dart';
 import 'package:partner/core/utils/money_format.dart';
 import 'package:partner/core/widgets/widgets.dart';
@@ -52,12 +53,13 @@ class _WithdrawalsView extends StatelessWidget {
               AppSpacing.sm,
             ),
             child: TextField(
+              style: AppTextStyles.searchText,
               textInputAction: TextInputAction.search,
               onSubmitted: (value) =>
                   context.read<WithdrawalCubit>().setNo(value),
               decoration: InputDecoration(
                 hintText: l10n.withdrawalSearchHint,
-                prefixIcon: const Icon(Icons.search),
+                hintStyle: AppTextStyles.searchHint,
               ),
             ),
           ),
@@ -177,13 +179,14 @@ class _WithdrawalCard extends StatelessWidget {
                       style: const TextStyle(fontSize: 12),
                     ),
                   ),
-                  Text(
-                    '${l10n.withdrawalPayAmount} ${item.payAmountCents > 0 ? formatBaht(item.payAmountCents) : '—'}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
+                  if (withdrawalShowsPayAmount(item.status))
+                    Text(
+                      '${l10n.withdrawalPayAmount} ${formatBaht(item.payAmountCents)}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
-                  ),
                 ],
               ),
               const SizedBox(height: AppSpacing.xs),

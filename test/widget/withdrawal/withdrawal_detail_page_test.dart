@@ -112,6 +112,38 @@ void main() {
     expect(find.textContaining('管理员'), findsOneWidget);
   });
 
+  testWidgets('提现详情仅打款中/打款成功/打款失败展示打款金额', (tester) async {
+    for (final status in ['paying', 'paid', 'pay_failed']) {
+      final cubit = WithdrawalDetailCubit(
+        repository: _DetailWithdrawalRepository(status: status),
+      );
+      await cubit.load(1);
+      addTearDown(cubit.close);
+
+      await tester.pumpWidget(
+        _app(WithdrawalDetailPage(withdrawalId: 1, cubit: cubit)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('打款金额'), findsOneWidget, reason: status);
+    }
+
+    for (final status in ['pending_approval', 'rejected']) {
+      final cubit = WithdrawalDetailCubit(
+        repository: _DetailWithdrawalRepository(status: status),
+      );
+      await cubit.load(1);
+      addTearDown(cubit.close);
+
+      await tester.pumpWidget(
+        _app(WithdrawalDetailPage(withdrawalId: 1, cubit: cubit)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('打款金额'), findsNothing, reason: status);
+    }
+  });
+
   testWidgets('打款失败码按当前语言展示，不直接显示错误码', (tester) async {
     final cubit = WithdrawalDetailCubit(
       repository: _DetailWithdrawalRepository(

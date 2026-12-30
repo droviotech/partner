@@ -5,6 +5,7 @@ import 'package:partner/app/di/get_it.dart';
 import 'package:partner/contracts/profit/profit_models.dart';
 import 'package:partner/core/design/app_colors.dart';
 import 'package:partner/core/design/app_metrics.dart';
+import 'package:partner/core/design/app_text_styles.dart';
 import 'package:partner/core/utils/money_format.dart';
 import 'package:partner/core/widgets/widgets.dart';
 import 'package:partner/features/common/presentation/partner_labels.dart';
@@ -228,10 +229,14 @@ class _ProfitView extends StatelessWidget {
                 ),
               ],
               if (showPayoutLink)
-                Align(
-                  alignment: Alignment.centerLeft,
+                Center(
                   child: TextButton(
-                    onPressed: () => context.push('/payout-account'),
+                    onPressed: () async {
+                      await context.push('/payout-account');
+                      if (!context.mounted) return;
+                      // 收款账户保存后返回分润订单需要刷新结算卡与提现资格
+                      await context.read<ProfitCubit>().load();
+                    },
                     child: Text(l10n.payoutAccountTitle),
                   ),
                 ),
@@ -240,12 +245,13 @@ class _ProfitView extends StatelessWidget {
                 children: [
                   Expanded(
                     child: TextField(
+                      style: AppTextStyles.searchText,
                       textInputAction: TextInputAction.search,
                       onSubmitted: (value) =>
                           context.read<ProfitCubit>().setBillNo(value),
                       decoration: InputDecoration(
                         hintText: l10n.billNo,
-                        prefixIcon: const Icon(Icons.search),
+                        hintStyle: AppTextStyles.searchHint,
                       ),
                     ),
                   ),

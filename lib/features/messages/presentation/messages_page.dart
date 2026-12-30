@@ -124,6 +124,11 @@ class _MessagesView extends StatelessWidget {
       ),
       body: BlocBuilder<MessagesCubit, MessagesState>(
         builder: (context, state) {
+          // 未读数仅大于 0 时展示，0 不显示
+          int? unreadCount(int count) {
+            return count > 0 ? count : null;
+          }
+
           return Column(
             children: [
               Padding(
@@ -139,27 +144,31 @@ class _MessagesView extends StatelessWidget {
                     AppSegmentItem(
                       value: '',
                       label: l10n.msgTypeAll,
-                      count: state.unreadTotal,
+                      count: unreadCount(state.unreadTotal),
                     ),
                     AppSegmentItem(
                       value: 'device_alert',
                       label: l10n.msgTypeDeviceAlert,
-                      count: state.unreadCounts['device_alert'] ?? 0,
+                      count: unreadCount(
+                        state.unreadCounts['device_alert'] ?? 0,
+                      ),
                     ),
                     AppSegmentItem(
                       value: 'work_order',
                       label: l10n.msgTypeWorkOrder,
-                      count: state.unreadCounts['work_order'] ?? 0,
+                      count: unreadCount(state.unreadCounts['work_order'] ?? 0),
                     ),
                     AppSegmentItem(
                       value: 'announcement',
                       label: l10n.msgTypeAnnouncement,
-                      count: state.unreadCounts['announcement'] ?? 0,
+                      count: unreadCount(
+                        state.unreadCounts['announcement'] ?? 0,
+                      ),
                     ),
                     AppSegmentItem(
                       value: 'business',
                       label: l10n.msgTypeBusiness,
-                      count: state.unreadCounts['business'] ?? 0,
+                      count: unreadCount(state.unreadCounts['business'] ?? 0),
                     ),
                   ],
                   onChanged: (value) => context.read<MessagesCubit>().setType(

@@ -128,7 +128,7 @@ class _ScanPageState extends State<ScanPage> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               const Icon(
-                                Icons.qr_code_scanner,
+                                Icons.qr_code,
                                 color: Colors.white70,
                                 size: 19,
                               ),

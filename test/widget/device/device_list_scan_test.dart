@@ -207,7 +207,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.qr_code_scanner));
+    await tester.tap(find.byIcon(Icons.qr_code));
     await tester.pumpAndSettle();
     await tester.tap(find.text('返回扫码结果'));
     await tester.pumpAndSettle();

@@ -25,6 +25,7 @@ class HomeCubit extends SafeCubit<HomeState> {
   static const _cacheTtl = Duration(seconds: 30);
 
   Future<void> load({bool force = false}) async {
+    emit(state.copyWith(loading: true, clearError: true));
     final scopeId = await _sessionStore.readSubjectId();
     if (!force && scopeId != null) {
       final cached = _cacheStore.read<PartnerHomeDto>(
@@ -37,7 +38,6 @@ class HomeCubit extends SafeCubit<HomeState> {
         return;
       }
     }
-    emit(state.copyWith(loading: true, clearError: true));
     try {
       final data = await _repository.loadHome();
       if (scopeId != null) {

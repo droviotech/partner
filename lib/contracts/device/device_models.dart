@@ -11,6 +11,7 @@ class PartnerDeviceDto {
     required this.address,
     required this.networkStatus,
     required this.runStatus,
+    this.waterLevel,
     required this.tenureStart,
     required this.tenureVolumeMl,
     required this.todayVolumeMl,
@@ -25,6 +26,7 @@ class PartnerDeviceDto {
   final String address;
   final String networkStatus;
   final String runStatus;
+  final String? waterLevel;
   final String tenureStart;
   final int tenureVolumeMl;
   final int todayVolumeMl;
@@ -42,6 +44,7 @@ class PartnerDeviceDto {
         address: asString(json['address']),
         networkStatus: asString(json['network_status'], 'offline'),
         runStatus: asString(json['run_status'], 'standby'),
+        waterLevel: asNullableString(json['water_level']),
         tenureStart: asString(json['tenure_start']),
         tenureVolumeMl: asInt(json['tenure_volume_ml']),
         todayVolumeMl: asInt(json['today_volume_ml']),

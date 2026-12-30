@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:partner/contracts/payout/payout_models.dart';
 import 'package:partner/features/payout/application/payout_account_cubit.dart';
 import 'package:partner/features/payout/presentation/payout_account_page.dart';
@@ -112,6 +113,104 @@ void main() {
       find.widgetWithText(FilledButton, '保存收款账户'),
     );
     expect(button.onPressed, isNull);
+  });
+
+  testWidgets('保存收款账户成功后返回上级页面', (tester) async {
+    final repository = FakePayoutRepository();
+    repository.bankList = const [PartnerBankDto(code: 'kbank', name: '开泰银行')];
+    repository.account = const PayoutAccountDto(
+      partnerId: 7,
+      registered: true,
+      recipientType: 'individual',
+      recipientName: '张三',
+      bankCode: 'kbank',
+      bankName: '开泰银行',
+      accountLast4: '2217',
+      holderName: '张三',
+      email: 'owner@example.com',
+      hasTaxId: false,
+      verifyStatus: 'verified',
+      providerActive: true,
+      providerFailureCode: '',
+      providerSyncedAt: '',
+      providerRequirements: RecipientRequirementsDto(
+        provider: 'omise',
+        requiredFields: [
+          'recipient_type',
+          'recipient_name',
+          'bank_code',
+          'account_no',
+          'holder_name',
+        ],
+        optionalFields: ['email', 'tax_id'],
+        conditionalFields: [],
+      ),
+      changeLog: [],
+      updatedAt: '',
+      updatedByName: '',
+      providerExtra: null,
+    );
+    final cubit = PayoutAccountCubit(
+      payoutRepository: repository,
+      profitRepository: FakeProfitRepository(),
+    );
+    await cubit.load();
+    addTearDown(cubit.close);
+
+    final router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => context.push('/payout-account'),
+                child: const Text('进入收款账户'),
+              ),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/payout-account',
+          builder: (context, state) => PayoutAccountPage(cubit: cubit),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: router,
+        locale: const Locale.fromSubtags(
+          languageCode: 'zh',
+          scriptCode: 'Hans',
+        ),
+        supportedLocales: const [
+          Locale('th'),
+          Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('进入收款账户'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PayoutAccountPage), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.widgetWithText(FilledButton, '保存收款账户'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.widgetWithText(FilledButton, '保存收款账户'));
+    await tester.pumpAndSettle();
+
+    expect(repository.saveCalls, 1);
+    expect(find.byType(PayoutAccountPage), findsNothing);
+    expect(find.text('进入收款账户'), findsOneWidget);
+    expect(find.text('收款信息已保存'), findsOneWidget);
   });
 
   testWidgets('收款信息变更记录展示字段的中文名与前后值', (tester) async {

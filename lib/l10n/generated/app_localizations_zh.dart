@@ -259,6 +259,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceTds => 'TDS';
 
   @override
+  String get deviceTdsRaw => '原水 TDS';
+
+  @override
+  String get deviceTdsPure => '纯水 TDS';
+
+  @override
+  String get deviceTdsMineral => '矿化水 TDS';
+
+  @override
   String get waterLevelHigh => '高';
 
   @override
@@ -268,13 +277,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get waterLevelLow => '低';
 
   @override
-  String get deviceRecentOrders => '最近取水订单';
+  String deviceRecentOrders(String count) {
+    return '取水订单（最近 $count 条）';
+  }
 
   @override
   String get deviceActiveWorkOrders => '进行中报修';
 
   @override
-  String get deviceHistoryWorkOrders => '历史报修';
+  String deviceHistoryWorkOrders(String count) {
+    return '历史工单（最近 $count 条）';
+  }
 
   @override
   String get startRepair => '发起报修';
@@ -363,7 +376,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profitNoWithdrawable => '暂无可提现金额';
 
   @override
-  String get profitActiveWithdrawal => '已有待审批或打款中的提现申请';
+  String get profitActiveWithdrawal => '已有未结清的提现申请';
 
   @override
   String get profitPartnerDisabled => '账号已停用，暂不能提现';
@@ -725,6 +738,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get icCardDisabled => '已停用';
 
   @override
+  String get icCardPendingMatch => '待匹配';
+
+  @override
   String get icCardBalance => '当前余额';
 
   @override
@@ -743,7 +759,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get icCardRechargeNow => '立即充值';
 
   @override
-  String get icCardRecentLedgers => '最近台账';
+  String icCardRecentLedgers(String count) {
+    return '台账记录（最近 $count 条）';
+  }
+
+  @override
+  String get icCardLedgerTypeConsume => '消费';
+
+  @override
+  String get icCardLedgerTypeRecharge => '充值';
+
+  @override
+  String get icCardLedgerTypeIssue => '开卡';
+
+  @override
+  String get icCardLedgerTypeMatch => '匹配';
+
+  @override
+  String get icCardLedgerTypeDeduct => '扣减';
+
+  @override
+  String get icCardLedgerTypeRefund => '退款';
+
+  @override
+  String get icCardLedgerTypeReverse => '冲正';
+
+  @override
+  String get icCardLedgerTypeDisable => '停用';
+
+  @override
+  String get icCardLedgerTypeEnable => '启用';
+
+  @override
+  String get icCardLedgerTypeSystem => '系统';
+
+  @override
+  String get icCardLedgerBalance => '余额';
 
   @override
   String get icCardNotFound => '卡号不存在';
@@ -789,6 +840,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get checkoutTimeout => '支付超时';
+
+  @override
+  String get checkoutTimeoutHint => '充值已取消';
 
   @override
   String get checkoutSelectChannel => '请选择支付渠道';
@@ -1398,6 +1452,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get deviceTds => 'TDS';
 
   @override
+  String get deviceTdsRaw => '原水 TDS';
+
+  @override
+  String get deviceTdsPure => '纯水 TDS';
+
+  @override
+  String get deviceTdsMineral => '矿化水 TDS';
+
+  @override
   String get waterLevelHigh => '高';
 
   @override
@@ -1407,13 +1470,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get waterLevelLow => '低';
 
   @override
-  String get deviceRecentOrders => '最近取水订单';
+  String deviceRecentOrders(String count) {
+    return '取水订单（最近 $count 条）';
+  }
 
   @override
   String get deviceActiveWorkOrders => '进行中报修';
 
   @override
-  String get deviceHistoryWorkOrders => '历史报修';
+  String deviceHistoryWorkOrders(String count) {
+    return '历史工单（最近 $count 条）';
+  }
 
   @override
   String get startRepair => '发起报修';
@@ -1502,7 +1569,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get profitNoWithdrawable => '暂无可提现金额';
 
   @override
-  String get profitActiveWithdrawal => '已有待审批或打款中的提现申请';
+  String get profitActiveWithdrawal => '已有未结清的提现申请';
 
   @override
   String get profitPartnerDisabled => '账号已停用，暂不能提现';
@@ -1864,6 +1931,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get icCardDisabled => '已停用';
 
   @override
+  String get icCardPendingMatch => '待匹配';
+
+  @override
   String get icCardBalance => '当前余额';
 
   @override
@@ -1882,7 +1952,42 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get icCardRechargeNow => '立即充值';
 
   @override
-  String get icCardRecentLedgers => '最近台账';
+  String icCardRecentLedgers(String count) {
+    return '台账记录（最近 $count 条）';
+  }
+
+  @override
+  String get icCardLedgerTypeConsume => '消费';
+
+  @override
+  String get icCardLedgerTypeRecharge => '充值';
+
+  @override
+  String get icCardLedgerTypeIssue => '开卡';
+
+  @override
+  String get icCardLedgerTypeMatch => '匹配';
+
+  @override
+  String get icCardLedgerTypeDeduct => '扣减';
+
+  @override
+  String get icCardLedgerTypeRefund => '退款';
+
+  @override
+  String get icCardLedgerTypeReverse => '冲正';
+
+  @override
+  String get icCardLedgerTypeDisable => '停用';
+
+  @override
+  String get icCardLedgerTypeEnable => '启用';
+
+  @override
+  String get icCardLedgerTypeSystem => '系统';
+
+  @override
+  String get icCardLedgerBalance => '余额';
 
   @override
   String get icCardNotFound => '卡号不存在';
@@ -1928,6 +2033,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get checkoutTimeout => '支付超时';
+
+  @override
+  String get checkoutTimeoutHint => '充值已取消';
 
   @override
   String get checkoutSelectChannel => '请选择支付渠道';

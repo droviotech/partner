@@ -35,6 +35,7 @@ class DeviceListCubit extends SafeCubit<DeviceListState> {
 
   Future<void> load({bool force = false}) async {
     _page = 1;
+    emit(state.copyWith(loading: true, clearError: true));
     final scopeId = await _sessionStore.readSubjectId();
     final unfiltered =
         state.keyword.isEmpty &&
@@ -57,7 +58,6 @@ class DeviceListCubit extends SafeCubit<DeviceListState> {
         return;
       }
     }
-    emit(state.copyWith(loading: true, clearError: true));
     try {
       final result = await _repository.listDevices(
         keyword: state.keyword,

@@ -63,6 +63,7 @@ class FakeDeviceRepository implements DeviceRepository {
       address: '曼谷',
       networkStatus: 'online',
       runStatus: 'standby',
+      waterLevel: 'high',
       tenureStart: '2026-12-01T00:00:00Z',
       tenureVolumeMl: 120000,
       todayVolumeMl: 3000,

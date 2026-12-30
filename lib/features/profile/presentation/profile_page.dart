@@ -201,6 +201,13 @@ class _ProfileView extends StatelessWidget {
   }
 }
 
+/// 收款账户卡片上已由验证 / 激活状态标签表达的就绪阻塞项，不在卡片下方重复展示
+const _chipCoveredPayoutBlockers = <String>{
+  'payout_pending_verification',
+  'payout_verification_failed',
+  'payout_inactive',
+};
+
 class _PayoutSummaryCard extends StatefulWidget {
   const _PayoutSummaryCard({required this.onTap});
 
@@ -230,7 +237,9 @@ class _PayoutSummaryCardState extends State<_PayoutSummaryCard> {
     return BlocBuilder<PayoutAccountCubit, PayoutAccountState>(
       builder: (context, state) {
         final account = state.account;
-        final blockers = state.readiness?.blockers ?? const <String>[];
+        final blockers = (state.readiness?.blockers ?? const <String>[])
+            .where((code) => !_chipCoveredPayoutBlockers.contains(code))
+            .toList(growable: false);
         return InkWell(
           borderRadius: BorderRadius.circular(AppRadius.lg),
           onTap: widget.onTap,

@@ -591,6 +591,24 @@ abstract class AppLocalizations {
   /// **'ค่า TDS'**
   String get deviceTds;
 
+  /// No description provided for @deviceTdsRaw.
+  ///
+  /// In th, this message translates to:
+  /// **'ค่า TDS น้ำดิบ'**
+  String get deviceTdsRaw;
+
+  /// No description provided for @deviceTdsPure.
+  ///
+  /// In th, this message translates to:
+  /// **'ค่า TDS น้ำบริสุทธิ์'**
+  String get deviceTdsPure;
+
+  /// No description provided for @deviceTdsMineral.
+  ///
+  /// In th, this message translates to:
+  /// **'ค่า TDS น้ำแร่'**
+  String get deviceTdsMineral;
+
   /// No description provided for @waterLevelHigh.
   ///
   /// In th, this message translates to:
@@ -612,8 +630,8 @@ abstract class AppLocalizations {
   /// No description provided for @deviceRecentOrders.
   ///
   /// In th, this message translates to:
-  /// **'คำสั่งซื้อน้ำล่าสุด'**
-  String get deviceRecentOrders;
+  /// **'คำสั่งซื้อน้ำ (ล่าสุด {count} รายการ)'**
+  String deviceRecentOrders(String count);
 
   /// No description provided for @deviceActiveWorkOrders.
   ///
@@ -624,8 +642,8 @@ abstract class AppLocalizations {
   /// No description provided for @deviceHistoryWorkOrders.
   ///
   /// In th, this message translates to:
-  /// **'ประวัติงานซ่อม'**
-  String get deviceHistoryWorkOrders;
+  /// **'ประวัติงานซ่อม (ล่าสุด {count} รายการ)'**
+  String deviceHistoryWorkOrders(String count);
 
   /// No description provided for @startRepair.
   ///
@@ -798,7 +816,7 @@ abstract class AppLocalizations {
   /// No description provided for @profitActiveWithdrawal.
   ///
   /// In th, this message translates to:
-  /// **'มีคำขอถอนเงินที่รออนุมัติหรือกำลังโอนอยู่'**
+  /// **'มีคำขอถอนเงินที่ยังไม่เสร็จสิ้น'**
   String get profitActiveWithdrawal;
 
   /// No description provided for @profitPartnerDisabled.
@@ -1503,6 +1521,12 @@ abstract class AppLocalizations {
   /// **'ถูกระงับ'**
   String get icCardDisabled;
 
+  /// No description provided for @icCardPendingMatch.
+  ///
+  /// In th, this message translates to:
+  /// **'รอจับคู่'**
+  String get icCardPendingMatch;
+
   /// No description provided for @icCardBalance.
   ///
   /// In th, this message translates to:
@@ -1542,8 +1566,74 @@ abstract class AppLocalizations {
   /// No description provided for @icCardRecentLedgers.
   ///
   /// In th, this message translates to:
-  /// **'รายการล่าสุด'**
-  String get icCardRecentLedgers;
+  /// **'บันทึกรายการ (ล่าสุด {count} รายการ)'**
+  String icCardRecentLedgers(String count);
+
+  /// No description provided for @icCardLedgerTypeConsume.
+  ///
+  /// In th, this message translates to:
+  /// **'ใช้จ่าย'**
+  String get icCardLedgerTypeConsume;
+
+  /// No description provided for @icCardLedgerTypeRecharge.
+  ///
+  /// In th, this message translates to:
+  /// **'เติมเงิน'**
+  String get icCardLedgerTypeRecharge;
+
+  /// No description provided for @icCardLedgerTypeIssue.
+  ///
+  /// In th, this message translates to:
+  /// **'ออกบัตร'**
+  String get icCardLedgerTypeIssue;
+
+  /// No description provided for @icCardLedgerTypeMatch.
+  ///
+  /// In th, this message translates to:
+  /// **'จับคู่'**
+  String get icCardLedgerTypeMatch;
+
+  /// No description provided for @icCardLedgerTypeDeduct.
+  ///
+  /// In th, this message translates to:
+  /// **'หักยอด'**
+  String get icCardLedgerTypeDeduct;
+
+  /// No description provided for @icCardLedgerTypeRefund.
+  ///
+  /// In th, this message translates to:
+  /// **'คืนเงิน'**
+  String get icCardLedgerTypeRefund;
+
+  /// No description provided for @icCardLedgerTypeReverse.
+  ///
+  /// In th, this message translates to:
+  /// **'กลับรายการ'**
+  String get icCardLedgerTypeReverse;
+
+  /// No description provided for @icCardLedgerTypeDisable.
+  ///
+  /// In th, this message translates to:
+  /// **'ระงับการใช้งาน'**
+  String get icCardLedgerTypeDisable;
+
+  /// No description provided for @icCardLedgerTypeEnable.
+  ///
+  /// In th, this message translates to:
+  /// **'เปิดใช้งาน'**
+  String get icCardLedgerTypeEnable;
+
+  /// No description provided for @icCardLedgerTypeSystem.
+  ///
+  /// In th, this message translates to:
+  /// **'ระบบ'**
+  String get icCardLedgerTypeSystem;
+
+  /// No description provided for @icCardLedgerBalance.
+  ///
+  /// In th, this message translates to:
+  /// **'ยอดคงเหลือ'**
+  String get icCardLedgerBalance;
 
   /// No description provided for @icCardNotFound.
   ///
@@ -1634,6 +1724,12 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'หมดเวลาชำระเงิน'**
   String get checkoutTimeout;
+
+  /// No description provided for @checkoutTimeoutHint.
+  ///
+  /// In th, this message translates to:
+  /// **'การเติมเงินถูกยกเลิก'**
+  String get checkoutTimeoutHint;
 
   /// No description provided for @checkoutSelectChannel.
   ///

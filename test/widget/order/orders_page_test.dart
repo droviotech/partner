@@ -134,7 +134,7 @@ void main() {
     expect(find.text('฿2.25'), findsOneWidget);
     expect(find.text('฿15.00'), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.qr_code_scanner));
+    await tester.tap(find.byIcon(Icons.qr_code));
     await tester.pumpAndSettle();
     await tester.tap(find.text('模拟扫码结果'));
     await tester.pumpAndSettle();

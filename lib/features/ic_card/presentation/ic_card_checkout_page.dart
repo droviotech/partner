@@ -199,6 +199,7 @@ class _CheckoutViewState extends State<_CheckoutView>
     ICCardCheckoutState state,
   ) async {
     final paid = state.status == CheckoutStatus.paid;
+    final timedOut = state.status == CheckoutStatus.timeout;
     final orderNo = state.order?.orderNo ?? '';
     final paymentMethod = state.order?.paymentMethod ?? state.channel ?? '';
     final paidAt = state.order?.paidAt ?? '';
@@ -212,6 +213,7 @@ class _CheckoutViewState extends State<_CheckoutView>
           'channel': paymentMethod,
           'paid_at': paidAt,
           'paid': paid ? '1' : '0',
+          'timeout': timedOut ? '1' : '0',
         },
       ).query;
       context.pushReplacement('/ic-card/result?$query');
@@ -227,6 +229,7 @@ class _CheckoutViewState extends State<_CheckoutView>
           paymentMethod: paymentMethod,
           paidAt: paidAt,
           paid: paid,
+          timedOut: timedOut,
         ),
       ),
     );
@@ -248,14 +251,7 @@ class _CheckoutViewState extends State<_CheckoutView>
               current.status == CheckoutStatus.paid ||
               current.status == CheckoutStatus.failed),
       listener: (context, state) {
-        if (state.status == CheckoutStatus.paid ||
-            state.status == CheckoutStatus.failed) {
-          unawaited(_redirectToResult(context, state));
-        } else if (context.canPop()) {
-          context.pop(false);
-        } else {
-          context.go('/ic-card');
-        }
+        unawaited(_redirectToResult(context, state));
       },
       child: BlocBuilder<ICCardCheckoutCubit, ICCardCheckoutState>(
         builder: (context, state) {

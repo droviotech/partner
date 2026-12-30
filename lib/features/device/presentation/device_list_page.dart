@@ -5,6 +5,7 @@ import 'package:partner/app/di/get_it.dart';
 import 'package:partner/contracts/device/device_models.dart';
 import 'package:partner/core/design/app_colors.dart';
 import 'package:partner/core/design/app_metrics.dart';
+import 'package:partner/core/design/app_text_styles.dart';
 import 'package:partner/core/utils/volume_format.dart';
 import 'package:partner/core/widgets/widgets.dart';
 import 'package:partner/features/common/presentation/partner_labels.dart';
@@ -90,7 +91,6 @@ class _DeviceListViewState extends State<_DeviceListView> {
     _searchController
       ..text = value
       ..selection = TextSelection.collapsed(offset: value.length);
-    setState(() {});
     await cubit.applyFilter(keyword: value);
   }
 
@@ -116,34 +116,18 @@ class _DeviceListViewState extends State<_DeviceListView> {
             ),
             child: TextField(
               controller: _searchController,
+              style: AppTextStyles.searchText,
               textInputAction: TextInputAction.search,
-              onChanged: (_) => setState(() {}),
               onSubmitted: (value) => context
                   .read<DeviceListCubit>()
                   .applyFilter(keyword: value.trim()),
               decoration: InputDecoration(
                 hintText: l10n.deviceSearchHint,
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_searchController.text.isNotEmpty)
-                      IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() {});
-                          context.read<DeviceListCubit>().applyFilter(
-                            keyword: '',
-                          );
-                        },
-                      ),
-                    IconButton(
-                      tooltip: l10n.scan,
-                      icon: const Icon(Icons.qr_code_scanner),
-                      onPressed: _scanDeviceCode,
-                    ),
-                  ],
+                hintStyle: AppTextStyles.searchHint,
+                suffixIcon: IconButton(
+                  tooltip: l10n.scan,
+                  icon: const Icon(Icons.qr_code),
+                  onPressed: _scanDeviceCode,
                 ),
                 suffixIconConstraints: const BoxConstraints(minHeight: 48),
               ),
@@ -284,6 +268,13 @@ class _DeviceCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
+                  Expanded(
+                    child: _VolumeValue(
+                      label: l10n.deviceWaterLevel,
+                      value: waterLevelLabel(l10n, device.waterLevel),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: _VolumeValue(
                       label: l10n.todayVolume,
