@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:partner/contracts/common/finance_status.dart';
 import 'package:partner/contracts/profit/profit_models.dart';
+import 'package:partner/core/api/pagination.dart';
 import 'package:partner/core/utils/business_date.dart';
 import 'package:partner/features/profit/application/profit_cubit.dart';
 import 'package:partner/features/profit/presentation/profit_page.dart';
@@ -18,6 +21,40 @@ MaterialApp _app(Widget home) => MaterialApp(
   ],
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   home: home,
+);
+
+class _DeferredListProfitRepository extends FakeProfitRepository {
+  final List<Completer<PageResult<CommissionBillDto>>> calls = [];
+  final List<String?> billNos = [];
+
+  @override
+  Future<PageResult<CommissionBillDto>> listBills({
+    String? billNo,
+    String? startDate,
+    String? endDate,
+    int page = 1,
+    int pageSize = 20,
+  }) {
+    billNos.add(billNo);
+    final completer = Completer<PageResult<CommissionBillDto>>();
+    calls.add(completer);
+    return completer.future;
+  }
+}
+
+const _sampleBill = CommissionBillDto(
+  billNo: 'B-20261220-OWN001',
+  partnerId: 7,
+  partnerCode: 'OWN-001',
+  partnerName: '测试机主',
+  partnerType: 'owner',
+  businessDate: '2026-12-20',
+  deviceCount: 1,
+  orderCount: 3,
+  pureVolumeMl: 3000,
+  mineralVolumeMl: 2000,
+  amountCents: 2500,
+  createdAt: '2026-12-21T00:00:00Z',
 );
 
 void main() {
@@ -127,5 +164,44 @@ void main() {
     expect(find.textContaining('最低提现金额'), findsNothing);
     final blocker = tester.widget<Text>(find.text('已有未结清的提现申请'));
     expect(blocker.textAlign, TextAlign.center);
+  });
+
+  testWidgets('搜索分润单号时清空旧列表并显示加载动画', (tester) async {
+    final repository = _DeferredListProfitRepository();
+    final profitCubit = ProfitCubit(repository: repository);
+    final applyCubit = WithdrawalApplyCubit(
+      repository: FakeWithdrawalRepository(),
+    );
+    addTearDown(profitCubit.close);
+    addTearDown(applyCubit.close);
+
+    final initialLoad = profitCubit.load();
+    await tester.pump();
+    expect(repository.calls, hasLength(1));
+    repository.calls.single.complete(
+      const PageResult(items: [_sampleBill], total: 1),
+    );
+    await initialLoad;
+
+    await tester.pumpWidget(
+      _app(ProfitPage(cubit: profitCubit, applyCubit: applyCubit)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('B-20261220-OWN001'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'OWN001');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+
+    expect(repository.billNos.last, 'OWN001');
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('B-20261220-OWN001'), findsNothing);
+
+    repository.calls.last.complete(
+      const PageResult(items: [_sampleBill], total: 1),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('B-20261220-OWN001'), findsOneWidget);
   });
 }

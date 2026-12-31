@@ -95,6 +95,61 @@ void main() {
     expect(actionRect.bottom, greaterThan(scaffoldRect.bottom - 100));
   });
 
+  testWidgets('设备已解绑归属通知没有关联设备 ID 时不展示查看设备按钮', (tester) async {
+    await _pumpDetail(
+      tester,
+      const AppMessageDetailDto(
+        id: 14,
+        type: 'business',
+        title: '设备已解绑归属',
+        content: '<p>设备 租赁二号机（SN-G-007）已解除与您的归属绑定</p>',
+        publishedAt: '2026-12-21T02:00:00Z',
+        publisherName: '',
+        read: true,
+        active: true,
+        result: '',
+        relatedType: 'device',
+        relatedId: 0,
+        relatedNo: 'SN-G-007',
+        relatedWarehouseId: 0,
+        regionCode: '',
+      ),
+    );
+
+    expect(find.byType(AppBottomActions), findsNothing);
+    expect(find.byKey(const ValueKey('message-primary-action')), findsNothing);
+    expect(find.text('查看设备'), findsNothing);
+    expect(find.text('设备归属'), findsOneWidget);
+  });
+
+  testWidgets('新增绑定设备通知带关联设备 ID 时展示查看设备按钮', (tester) async {
+    await _pumpDetail(
+      tester,
+      const AppMessageDetailDto(
+        id: 15,
+        type: 'business',
+        title: '新增绑定设备',
+        content: '<p>设备 租赁一号机（SN-G-004）已绑定至您的名下</p>',
+        publishedAt: '2026-12-21T02:00:00Z',
+        publisherName: '',
+        read: true,
+        active: true,
+        result: '',
+        relatedType: 'device',
+        relatedId: 12,
+        relatedNo: 'SN-G-004',
+        relatedWarehouseId: 0,
+        regionCode: '',
+      ),
+    );
+
+    expect(
+      find.byKey(const ValueKey('message-primary-action')),
+      findsOneWidget,
+    );
+    expect(find.text('查看设备'), findsOneWidget);
+  });
+
   testWidgets('系统公告不显示底部操作栏', (tester) async {
     await _pumpDetail(
       tester,

@@ -69,7 +69,8 @@ class ProfitCubit extends SafeCubit<ProfitState> {
   }
 
   Future<void> setBillNo(String billNo) {
-    emit(state.copyWith(billNo: billNo.trim()));
+    // 搜索是重新拉取第一页：先清掉旧账单，列表在加载期间显示 loading 动画
+    emit(state.copyWith(billNo: billNo.trim(), bills: const [], total: 0));
     return load();
   }
 
@@ -89,6 +90,8 @@ class ProfitCubit extends SafeCubit<ProfitState> {
         startDate: range.start,
         endDate: range.end,
         clearCustomDates: range.start == null && range.end == null,
+        bills: const [],
+        total: 0,
       ),
     );
     return load();
