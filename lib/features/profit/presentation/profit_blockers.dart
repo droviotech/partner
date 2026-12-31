@@ -10,7 +10,20 @@ String? withdrawalBlockerText(
   FinanceSummaryDto summary,
 ) {
   if (eligibility.eligible) return null;
-  for (final code in eligibility.blockers) {
+  return withdrawalBlockersText(l10n, eligibility.blockers, summary) ??
+      l10n.profitBlockedGeneric;
+}
+
+/// 把一组提现阻塞码映射为当前语言提示，无匹配返回 null。
+///
+/// 阻塞码同时用于 H05 的 withdrawal_eligibility.blockers 与申请提现被拒时
+/// PARTNER_WITHDRAWAL_NOT_ELIGIBLE 错误响应的 details.blockers。
+String? withdrawalBlockersText(
+  AppLocalizations l10n,
+  List<String> blockers,
+  FinanceSummaryDto summary,
+) {
+  for (final code in blockers) {
     final message = switch (code) {
       'partner_disabled' => l10n.profitPartnerDisabled,
       'payout_not_registered' => l10n.profitPayoutNotRegistered,
@@ -25,7 +38,7 @@ String? withdrawalBlockerText(
     };
     if (message != null) return message;
   }
-  return l10n.profitBlockedGeneric;
+  return null;
 }
 
 bool isPayoutGuidanceBlocker(List<String> blockers) =>

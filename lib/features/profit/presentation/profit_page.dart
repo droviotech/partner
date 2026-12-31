@@ -130,11 +130,23 @@ class _ProfitView extends StatelessWidget {
         context,
       ).showSnackBar(SnackBar(content: Text(l10n.withdrawSubmitted)));
       await profitCubit.refresh();
-    } else {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.unknownError)));
+      return;
     }
+
+    // 历史分润重算等会让可提现金额变动，提交被拒后先刷新三卡与提现资格，
+    // 再按最新余额给出具体原因（如低于提现门槛、暂无可提现金额），不用笼统的「操作失败」
+    await profitCubit.refresh();
+    if (!context.mounted) return;
+    final latest = profitCubit.state.summary ?? summary;
+    final rejected =
+        applyCubit.state.error == 'PARTNER_WITHDRAWAL_NOT_ELIGIBLE';
+    final message = rejected
+        ? withdrawalBlockersText(l10n, applyCubit.state.blockers, latest) ??
+              l10n.profitBlockedGeneric
+        : l10n.unknownError;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override

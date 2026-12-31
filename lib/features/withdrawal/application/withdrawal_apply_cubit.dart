@@ -9,11 +9,15 @@ class WithdrawalApplyState {
     this.submitting = false,
     this.success = false,
     this.error,
+    this.blockers = const [],
   });
 
   final bool submitting;
   final bool success;
   final String? error;
+
+  /// 申请被拒时后端返回的提现阻塞码（PARTNER_WITHDRAWAL_NOT_ELIGIBLE 的 details.blockers）
+  final List<String> blockers;
 }
 
 @injectable
@@ -45,7 +49,15 @@ class WithdrawalApplyCubit extends SafeCubit<WithdrawalApplyState> {
       if (!retryable) {
         _pendingKey = null;
       }
-      emit(WithdrawalApplyState(error: e.code ?? e.type.name));
+      final rawBlockers = e.details?['blockers'];
+      emit(
+        WithdrawalApplyState(
+          error: e.code ?? e.type.name,
+          blockers: rawBlockers is List
+              ? rawBlockers.whereType<String>().toList(growable: false)
+              : const [],
+        ),
+      );
       return false;
     }
   }

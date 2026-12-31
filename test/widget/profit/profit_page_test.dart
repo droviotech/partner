@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:partner/contracts/common/finance_status.dart';
+import 'package:partner/contracts/withdrawal/withdrawal_models.dart';
 import 'package:partner/contracts/profit/profit_models.dart';
+import 'package:partner/core/api/api_exception.dart';
 import 'package:partner/core/api/pagination.dart';
 import 'package:partner/core/utils/business_date.dart';
 import 'package:partner/features/profit/application/profit_cubit.dart';
@@ -56,6 +58,20 @@ const _sampleBill = CommissionBillDto(
   amountCents: 2500,
   createdAt: '2026-12-21T00:00:00Z',
 );
+
+class _RejectedWithdrawalRepository extends FakeWithdrawalRepository {
+  _RejectedWithdrawalRepository(this.exception);
+
+  final ApiException exception;
+
+  @override
+  Future<WithdrawalDetailDto> createWithdrawal({
+    required String idempotencyKey,
+  }) async {
+    createCalls += 1;
+    throw exception;
+  }
+}
 
 void main() {
   testWidgets('分润订单时间筛选使用紧凑入口与底部弹窗', (tester) async {
@@ -203,5 +219,54 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('B-20261220-OWN001'), findsOneWidget);
+  });
+
+  testWidgets('可提现金额因历史分润重算变动被拒时按最新 blockers 提示并刷新余额', (tester) async {
+    final repository = FakeProfitRepository();
+    final profitCubit = ProfitCubit(repository: repository);
+    await profitCubit.load();
+    final withdrawalRepository = _RejectedWithdrawalRepository(
+      const ApiException(
+        type: ApiErrorType.business,
+        statusCode: 409,
+        code: 'PARTNER_WITHDRAWAL_NOT_ELIGIBLE',
+        details: {
+          'blockers': ['below_min_withdraw'],
+        },
+      ),
+    );
+    final applyCubit = WithdrawalApplyCubit(repository: withdrawalRepository);
+    addTearDown(profitCubit.close);
+    addTearDown(applyCubit.close);
+
+    await tester.pumpWidget(
+      _app(ProfitPage(cubit: profitCubit, applyCubit: applyCubit)),
+    );
+    await tester.pumpAndSettle();
+
+    // 提交前模拟后台重算：可提现金额从 50000 降到 5000，低于最低提现额 10000
+    repository.summary = const FinanceSummaryDto(
+      unsettledCents: 5000,
+      settlingCents: 0,
+      appliableCents: 5000,
+      settledCents: 0,
+      minWithdrawCents: 10000,
+      withdrawalEligibility: EligibilityDto(
+        eligible: false,
+        blockers: ['below_min_withdraw'],
+      ),
+      payoutReadiness: PayoutReadinessDto(ready: true, blockers: []),
+    );
+
+    await tester.tap(find.text('申请提现'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('确认申请'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('确认'));
+    await tester.pumpAndSettle();
+
+    expect(withdrawalRepository.createCalls, 1);
+    expect(find.text('操作失败，请稍后重试'), findsNothing);
+    expect(find.text('可提现 ฿50，低于提现门槛 ฿100'), findsWidgets);
   });
 }
