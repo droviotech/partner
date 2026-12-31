@@ -99,15 +99,6 @@ class _WorkOrderCreateViewState extends State<_WorkOrderCreateView> {
     await context.read<WorkOrderFormCubit>().addPhoto(path);
   }
 
-  String _deviceSummary(String empty) {
-    final name = widget.deviceName.trim();
-    final sn = widget.deviceSn.trim();
-    if (name.isNotEmpty && sn.isNotEmpty) return '$name（$sn）';
-    if (name.isNotEmpty) return name;
-    if (sn.isNotEmpty) return sn;
-    return empty;
-  }
-
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<WorkOrderFormCubit>();
@@ -127,13 +118,20 @@ class _WorkOrderCreateViewState extends State<_WorkOrderCreateView> {
       return;
     }
     final typeLabel = _problemTypeLabel(l10n, state.problemType);
+    final deviceName = widget.deviceName.trim().isEmpty
+        ? '—'
+        : widget.deviceName.trim();
+    final deviceSn = widget.deviceSn.trim().isEmpty
+        ? '—'
+        : widget.deviceSn.trim();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.repairConfirmTitle),
         content: Text(
           l10n.repairConfirmMessage(
-            _deviceSummary('—'),
+            deviceName,
+            deviceSn,
             typeLabel,
             state.description.trim(),
           ),

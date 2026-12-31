@@ -160,11 +160,37 @@ class PartnerRegionPathDto {
   }
 }
 
+class PartnerDeviceAlarmDto {
+  const PartnerDeviceAlarmDto({
+    required this.id,
+    required this.type,
+    required this.level,
+    required this.message,
+    required this.createdAt,
+  });
+
+  final int id;
+  final String type;
+  final String level;
+  final String message;
+  final String createdAt;
+
+  factory PartnerDeviceAlarmDto.fromJson(Map<String, dynamic> json) =>
+      PartnerDeviceAlarmDto(
+        id: asInt(json['id']),
+        type: asString(json['type']),
+        level: asString(json['level']),
+        message: asString(json['message']),
+        createdAt: asString(json['created_at']),
+      );
+}
+
 class PartnerDeviceDetailDto {
   const PartnerDeviceDetailDto({
     required this.device,
     required this.recentOrders,
     required this.workOrders,
+    this.alarms = const [],
     this.ownerName = '',
     this.inUse = true,
     this.regionPath,
@@ -179,6 +205,7 @@ class PartnerDeviceDetailDto {
   final PartnerDeviceDto device;
   final List<PartnerWaterOrderBriefDto> recentOrders;
   final List<PartnerWorkOrderBriefDto> workOrders;
+  final List<PartnerDeviceAlarmDto> alarms;
   final String ownerName;
   final bool inUse;
   final PartnerRegionPathDto? regionPath;
@@ -199,6 +226,9 @@ class PartnerDeviceDetailDto {
       workOrders: asMapList(
         json['work_orders'],
       ).map(PartnerWorkOrderBriefDto.fromJson).toList(growable: false),
+      alarms: asMapList(
+        json['alarms'],
+      ).map(PartnerDeviceAlarmDto.fromJson).toList(growable: false),
       ownerName: asString(json['owner_name']),
       inUse: json['in_use'] == null ? true : asBool(json['in_use']),
       regionPath: regionPathJson == null

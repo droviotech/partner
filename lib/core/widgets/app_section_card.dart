@@ -86,15 +86,17 @@ class AppInfoRow extends StatelessWidget {
     required this.label,
     required this.value,
     this.valueColor,
+    this.onTap,
   });
 
   final String label;
   final String value;
   final Color? valueColor;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,5 +126,8 @@ class AppInfoRow extends StatelessWidget {
         ],
       ),
     );
+    final tap = onTap;
+    if (tap == null) return row;
+    return InkWell(onTap: tap, child: row);
   }
 }

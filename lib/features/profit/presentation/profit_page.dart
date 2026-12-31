@@ -107,8 +107,8 @@ class _ProfitView extends StatelessWidget {
     final second = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.withdrawConfirmTitle),
-        content: Text(l10n.withdrawConfirmMessage(amount)),
+        title: Text(l10n.withdrawConfirmTitle(amount)),
+        content: Text(l10n.withdrawConfirmNote),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),

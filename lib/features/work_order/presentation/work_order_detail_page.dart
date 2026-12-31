@@ -199,28 +199,16 @@ class _WorkOrderDetailView extends StatelessWidget {
                               label: l10n.workOrderAssignee,
                               value: detail.assigneeName,
                             ),
-                            if (detail.assigneePhone.isNotEmpty) ...[
+                            if (detail.assigneePhone.isNotEmpty)
                               AppInfoRow(
                                 label: l10n.phone,
                                 value: detail.assigneePhone,
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: FilledButton.icon(
-                                  key: const ValueKey('work-order-call-button'),
-                                  onPressed: () => _callAssignee(
-                                    context,
-                                    detail.assigneePhone,
-                                  ),
-                                  icon: const Icon(
-                                    Icons.phone_outlined,
-                                    size: 18,
-                                  ),
-                                  label: Text(l10n.workOrderCall),
+                                valueColor: AppColors.primary,
+                                onTap: () => _callAssignee(
+                                  context,
+                                  detail.assigneePhone,
                                 ),
                               ),
-                            ],
                           ],
                         ),
                       ),
@@ -278,7 +266,10 @@ class _WorkOrderDetailView extends StatelessWidget {
               );
             },
           ),
-          bottomNavigationBar: (detail != null && detail.status == 'pending')
+          bottomNavigationBar:
+              (detail != null &&
+                  detail.status == 'pending' &&
+                  detail.source == 'partner_report')
               ? AppBottomActions(
                   primaryLabel: l10n.repairCancel,
                   onPrimary: state.cancelling ? null : () => _cancel(context),

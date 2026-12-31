@@ -15,6 +15,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get home => 'หน้าแรก';
 
   @override
+  String get homeExitHint => 'กดอีกครั้งเพื่อกลับหน้าจอหลัก';
+
+  @override
   String get devices => 'อุปกรณ์';
 
   @override
@@ -401,12 +404,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get withdrawCurrentAmount => 'ยอดที่ขอถอนครั้งนี้';
 
   @override
-  String get withdrawConfirmTitle => 'ยืนยันการถอนเงิน';
-
-  @override
-  String withdrawConfirmMessage(String amount) {
+  String withdrawConfirmTitle(String amount) {
     return 'ยืนยันขอถอนเงิน $amount?';
   }
+
+  @override
+  String get withdrawConfirmNote =>
+      'หลังส่งคำขอจะเข้าสู่ขั้นตอนรออนุมัติ สามารถดูผลการอนุมัติได้ในบันทึกการถอนเงิน';
 
   @override
   String get withdrawSubmit => 'ยืนยันคำขอ';
@@ -574,6 +578,50 @@ class AppLocalizationsTh extends AppLocalizations {
   String get repairProblemOther => 'อื่นๆ';
 
   @override
+  String deviceActiveAlarms(String count) {
+    return 'การแจ้งเตือนที่ยังไม่ได้รับการจัดการ (ล่าสุด $count รายการ)';
+  }
+
+  @override
+  String get problemOffline => 'อุปกรณ์ออฟไลน์';
+
+  @override
+  String get problemFlowMeterFault => 'มิเตอร์วัดการไหลเสีย';
+
+  @override
+  String get problemLowWaterLevel => 'ระดับน้ำต่ำเป็นเวลานาน';
+
+  @override
+  String get problemBoardOffline => 'บอร์ดน้ำขาดการเชื่อมต่อ';
+
+  @override
+  String get problemTdsExceeds => 'TDSน้ำ RO สูงเกิน';
+
+  @override
+  String get problemTdsMineralExceeds => 'TDSน้ำแร่สูงเกิน';
+
+  @override
+  String get problemWaterLevelAbnormal => 'ระดับน้ำผิดปกติ';
+
+  @override
+  String get problemWaterMeterReadFailure => 'อ่านมิเตอร์น้ำล้มเหลว';
+
+  @override
+  String get problemElectricityMeterReadFailure => 'อ่านมิเตอร์ไฟฟ้าล้มเหลว';
+
+  @override
+  String get problemIccardSyncFailure => 'ซิงค์ยอด IC ล้มเหลว';
+
+  @override
+  String get problemFilterExpiring => 'ไส้กรองใกล้หมดอายุ';
+
+  @override
+  String get problemDeviceInstallation => 'ติดตั้งอุปกรณ์';
+
+  @override
+  String get problemDeviceTransfer => 'ย้ายอุปกรณ์';
+
+  @override
   String get repairDescription => 'รายละเอียดปัญหา';
 
   @override
@@ -599,8 +647,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get repairConfirmTitle => 'ยืนยันการแจ้งซ่อม';
 
   @override
-  String repairConfirmMessage(String device, String type, String description) {
-    return 'อุปกรณ์: $device\nประเภท: $type\nรายละเอียด: $description';
+  String repairConfirmMessage(
+    String device,
+    String sn,
+    String type,
+    String description,
+  ) {
+    return 'อุปกรณ์: $device\nSN: $sn\nประเภท: $type\nรายละเอียด: $description';
   }
 
   @override
@@ -832,6 +885,21 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get channelWechatPay => 'WeChat Pay';
+
+  @override
+  String get channelTruemoney => 'TrueMoney';
+
+  @override
+  String get channelPromptPay => 'PromptPay';
+
+  @override
+  String get channelFpsHkd => 'FPS (HKD)';
+
+  @override
+  String get channelFpsCny => 'FPS (CNY)';
+
+  @override
+  String get channelCard => 'บัตรธนาคาร';
 
   @override
   String get checkoutConfirmPay => 'ยืนยันการชำระเงิน';
@@ -1167,9 +1235,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get workOrderSourceManual => 'สร้างโดยเจ้าหน้าที่';
-
-  @override
-  String get workOrderCall => 'โทรออก';
 
   @override
   String get repairCancelNotAllowed => 'งานซ่อมเข้าสู่การดำเนินการแล้ว';

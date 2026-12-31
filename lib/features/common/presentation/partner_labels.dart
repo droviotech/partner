@@ -98,6 +98,32 @@ String problemTypeLabel(AppLocalizations l10n, String? type) {
       return l10n.repairProblemFilterExpired;
     case 'no_external_water':
       return l10n.repairProblemNoExternalWater;
+    case 'offline':
+      return l10n.problemOffline;
+    case 'flow_meter_fault':
+      return l10n.problemFlowMeterFault;
+    case 'low_water_level':
+      return l10n.problemLowWaterLevel;
+    case 'board_offline':
+      return l10n.problemBoardOffline;
+    case 'tds_exceeds':
+      return l10n.problemTdsExceeds;
+    case 'tds_mineral_exceeds':
+      return l10n.problemTdsMineralExceeds;
+    case 'water_level_abnormal':
+      return l10n.problemWaterLevelAbnormal;
+    case 'water_meter_read_failure':
+      return l10n.problemWaterMeterReadFailure;
+    case 'electricity_meter_read_failure':
+      return l10n.problemElectricityMeterReadFailure;
+    case 'iccard_sync_failure':
+      return l10n.problemIccardSyncFailure;
+    case 'filter_expiring':
+      return l10n.problemFilterExpiring;
+    case 'device_installation':
+      return l10n.problemDeviceInstallation;
+    case 'device_transfer':
+      return l10n.problemDeviceTransfer;
     default:
       return l10n.repairProblemOther;
   }
@@ -208,6 +234,16 @@ String rechargeChannelLabel(AppLocalizations l10n, String? method) {
       return l10n.channelAlipay;
     case 'wechat_pay':
       return l10n.channelWechatPay;
+    case 'truemoney':
+      return l10n.channelTruemoney;
+    case 'prompt_pay':
+      return l10n.channelPromptPay;
+    case 'fps_hkd':
+      return l10n.channelFpsHkd;
+    case 'fps_cny':
+      return l10n.channelFpsCny;
+    case 'card':
+      return l10n.channelCard;
     default:
       return method ?? '';
   }

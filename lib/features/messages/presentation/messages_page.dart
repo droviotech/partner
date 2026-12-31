@@ -7,6 +7,7 @@ import 'package:partner/core/design/app_colors.dart';
 import 'package:partner/core/design/app_metrics.dart';
 import 'package:partner/core/time/bangkok_time.dart';
 import 'package:partner/core/widgets/widgets.dart';
+import 'package:partner/features/auth/application/auth_cubit.dart';
 import 'package:partner/features/common/presentation/partner_labels.dart';
 import 'package:partner/features/messages/application/messages_cubit.dart';
 import 'package:partner/features/messages/application/messages_state.dart';
@@ -107,6 +108,8 @@ class _MessagesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // 工单通知只发给发起报修的机主，代理商不展示「工单通知」Tab
+    final isOwner = context.watch<AuthCubit>().state.profile?.isOwner ?? false;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.messages),
@@ -153,11 +156,14 @@ class _MessagesView extends StatelessWidget {
                         state.unreadCounts['device_alert'] ?? 0,
                       ),
                     ),
-                    AppSegmentItem(
-                      value: 'work_order',
-                      label: l10n.msgTypeWorkOrder,
-                      count: unreadCount(state.unreadCounts['work_order'] ?? 0),
-                    ),
+                    if (isOwner)
+                      AppSegmentItem(
+                        value: 'work_order',
+                        label: l10n.msgTypeWorkOrder,
+                        count: unreadCount(
+                          state.unreadCounts['work_order'] ?? 0,
+                        ),
+                      ),
                     AppSegmentItem(
                       value: 'announcement',
                       label: l10n.msgTypeAnnouncement,

@@ -111,6 +111,12 @@ abstract class AppLocalizations {
   /// **'หน้าแรก'**
   String get home;
 
+  /// No description provided for @homeExitHint.
+  ///
+  /// In th, this message translates to:
+  /// **'กดอีกครั้งเพื่อกลับหน้าจอหลัก'**
+  String get homeExitHint;
+
   /// No description provided for @devices.
   ///
   /// In th, this message translates to:
@@ -858,14 +864,14 @@ abstract class AppLocalizations {
   /// No description provided for @withdrawConfirmTitle.
   ///
   /// In th, this message translates to:
-  /// **'ยืนยันการถอนเงิน'**
-  String get withdrawConfirmTitle;
+  /// **'ยืนยันขอถอนเงิน {amount}?'**
+  String withdrawConfirmTitle(String amount);
 
-  /// No description provided for @withdrawConfirmMessage.
+  /// No description provided for @withdrawConfirmNote.
   ///
   /// In th, this message translates to:
-  /// **'ยืนยันขอถอนเงิน {amount}?'**
-  String withdrawConfirmMessage(String amount);
+  /// **'หลังส่งคำขอจะเข้าสู่ขั้นตอนรออนุมัติ สามารถดูผลการอนุมัติได้ในบันทึกการถอนเงิน'**
+  String get withdrawConfirmNote;
 
   /// No description provided for @withdrawSubmit.
   ///
@@ -1197,6 +1203,90 @@ abstract class AppLocalizations {
   /// **'อื่นๆ'**
   String get repairProblemOther;
 
+  /// No description provided for @deviceActiveAlarms.
+  ///
+  /// In th, this message translates to:
+  /// **'การแจ้งเตือนที่ยังไม่ได้รับการจัดการ (ล่าสุด {count} รายการ)'**
+  String deviceActiveAlarms(String count);
+
+  /// No description provided for @problemOffline.
+  ///
+  /// In th, this message translates to:
+  /// **'อุปกรณ์ออฟไลน์'**
+  String get problemOffline;
+
+  /// No description provided for @problemFlowMeterFault.
+  ///
+  /// In th, this message translates to:
+  /// **'มิเตอร์วัดการไหลเสีย'**
+  String get problemFlowMeterFault;
+
+  /// No description provided for @problemLowWaterLevel.
+  ///
+  /// In th, this message translates to:
+  /// **'ระดับน้ำต่ำเป็นเวลานาน'**
+  String get problemLowWaterLevel;
+
+  /// No description provided for @problemBoardOffline.
+  ///
+  /// In th, this message translates to:
+  /// **'บอร์ดน้ำขาดการเชื่อมต่อ'**
+  String get problemBoardOffline;
+
+  /// No description provided for @problemTdsExceeds.
+  ///
+  /// In th, this message translates to:
+  /// **'TDSน้ำ RO สูงเกิน'**
+  String get problemTdsExceeds;
+
+  /// No description provided for @problemTdsMineralExceeds.
+  ///
+  /// In th, this message translates to:
+  /// **'TDSน้ำแร่สูงเกิน'**
+  String get problemTdsMineralExceeds;
+
+  /// No description provided for @problemWaterLevelAbnormal.
+  ///
+  /// In th, this message translates to:
+  /// **'ระดับน้ำผิดปกติ'**
+  String get problemWaterLevelAbnormal;
+
+  /// No description provided for @problemWaterMeterReadFailure.
+  ///
+  /// In th, this message translates to:
+  /// **'อ่านมิเตอร์น้ำล้มเหลว'**
+  String get problemWaterMeterReadFailure;
+
+  /// No description provided for @problemElectricityMeterReadFailure.
+  ///
+  /// In th, this message translates to:
+  /// **'อ่านมิเตอร์ไฟฟ้าล้มเหลว'**
+  String get problemElectricityMeterReadFailure;
+
+  /// No description provided for @problemIccardSyncFailure.
+  ///
+  /// In th, this message translates to:
+  /// **'ซิงค์ยอด IC ล้มเหลว'**
+  String get problemIccardSyncFailure;
+
+  /// No description provided for @problemFilterExpiring.
+  ///
+  /// In th, this message translates to:
+  /// **'ไส้กรองใกล้หมดอายุ'**
+  String get problemFilterExpiring;
+
+  /// No description provided for @problemDeviceInstallation.
+  ///
+  /// In th, this message translates to:
+  /// **'ติดตั้งอุปกรณ์'**
+  String get problemDeviceInstallation;
+
+  /// No description provided for @problemDeviceTransfer.
+  ///
+  /// In th, this message translates to:
+  /// **'ย้ายอุปกรณ์'**
+  String get problemDeviceTransfer;
+
   /// No description provided for @repairDescription.
   ///
   /// In th, this message translates to:
@@ -1248,8 +1338,13 @@ abstract class AppLocalizations {
   /// No description provided for @repairConfirmMessage.
   ///
   /// In th, this message translates to:
-  /// **'อุปกรณ์: {device}\nประเภท: {type}\nรายละเอียด: {description}'**
-  String repairConfirmMessage(String device, String type, String description);
+  /// **'อุปกรณ์: {device}\nSN: {sn}\nประเภท: {type}\nรายละเอียด: {description}'**
+  String repairConfirmMessage(
+    String device,
+    String sn,
+    String type,
+    String description,
+  );
 
   /// No description provided for @repairSubmitted.
   ///
@@ -1700,6 +1795,36 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'WeChat Pay'**
   String get channelWechatPay;
+
+  /// No description provided for @channelTruemoney.
+  ///
+  /// In th, this message translates to:
+  /// **'TrueMoney'**
+  String get channelTruemoney;
+
+  /// No description provided for @channelPromptPay.
+  ///
+  /// In th, this message translates to:
+  /// **'PromptPay'**
+  String get channelPromptPay;
+
+  /// No description provided for @channelFpsHkd.
+  ///
+  /// In th, this message translates to:
+  /// **'FPS (HKD)'**
+  String get channelFpsHkd;
+
+  /// No description provided for @channelFpsCny.
+  ///
+  /// In th, this message translates to:
+  /// **'FPS (CNY)'**
+  String get channelFpsCny;
+
+  /// No description provided for @channelCard.
+  ///
+  /// In th, this message translates to:
+  /// **'บัตรธนาคาร'**
+  String get channelCard;
 
   /// No description provided for @checkoutConfirmPay.
   ///
@@ -2348,12 +2473,6 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'สร้างโดยเจ้าหน้าที่'**
   String get workOrderSourceManual;
-
-  /// No description provided for @workOrderCall.
-  ///
-  /// In th, this message translates to:
-  /// **'โทรออก'**
-  String get workOrderCall;
 
   /// No description provided for @repairCancelNotAllowed.
   ///

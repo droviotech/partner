@@ -1,6 +1,7 @@
 export 'app_async_view.dart';
 export 'app_bottom_actions.dart';
 export 'app_bottom_sheet_header.dart';
+export 'app_double_back_guard.dart';
 export 'app_empty_state.dart';
 export 'app_expandable_section.dart';
 export 'app_filter_chips.dart';

@@ -2,6 +2,7 @@
   "@@locale": "th",
   "appTitle": "แอปพาร์ทเนอร์",
   "home": "หน้าแรก",
+  "homeExitHint": "กดอีกครั้งเพื่อกลับหน้าจอหลัก",
   "devices": "อุปกรณ์",
   "messages": "ข้อความ",
   "me": "ฉัน",
@@ -171,15 +172,15 @@
   },
   "withdrawApplyTitle": "ขอถอนเงิน",
   "withdrawCurrentAmount": "ยอดที่ขอถอนครั้งนี้",
-  "withdrawConfirmTitle": "ยืนยันการถอนเงิน",
-  "withdrawConfirmMessage": "ยืนยันขอถอนเงิน {amount}?",
-  "@withdrawConfirmMessage": {
+  "withdrawConfirmTitle": "ยืนยันขอถอนเงิน {amount}?",
+  "@withdrawConfirmTitle": {
     "placeholders": {
       "amount": {
         "type": "String"
       }
     }
   },
+  "withdrawConfirmNote": "หลังส่งคำขอจะเข้าสู่ขั้นตอนรออนุมัติ สามารถดูผลการอนุมัติได้ในบันทึกการถอนเงิน",
   "withdrawSubmit": "ยืนยันคำขอ",
   "withdrawSubmitted": "ส่งคำขอถอนเงินแล้ว",
   "viewWithdrawalRecords": "ดูประวัติการถอนเงิน",
@@ -235,6 +236,27 @@
   "repairProblemFilterExpired": "ไส้กรองหมดอายุ",
   "repairProblemNoExternalWater": "น้ำประปาหยุดจ่าย",
   "repairProblemOther": "อื่นๆ",
+  "deviceActiveAlarms": "การแจ้งเตือนที่ยังไม่ได้รับการจัดการ (ล่าสุด {count} รายการ)",
+  "@deviceActiveAlarms": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "problemOffline": "อุปกรณ์ออฟไลน์",
+  "problemFlowMeterFault": "มิเตอร์วัดการไหลเสีย",
+  "problemLowWaterLevel": "ระดับน้ำต่ำเป็นเวลานาน",
+  "problemBoardOffline": "บอร์ดน้ำขาดการเชื่อมต่อ",
+  "problemTdsExceeds": "TDSน้ำ RO สูงเกิน",
+  "problemTdsMineralExceeds": "TDSน้ำแร่สูงเกิน",
+  "problemWaterLevelAbnormal": "ระดับน้ำผิดปกติ",
+  "problemWaterMeterReadFailure": "อ่านมิเตอร์น้ำล้มเหลว",
+  "problemElectricityMeterReadFailure": "อ่านมิเตอร์ไฟฟ้าล้มเหลว",
+  "problemIccardSyncFailure": "ซิงค์ยอด IC ล้มเหลว",
+  "problemFilterExpiring": "ไส้กรองใกล้หมดอายุ",
+  "problemDeviceInstallation": "ติดตั้งอุปกรณ์",
+  "problemDeviceTransfer": "ย้ายอุปกรณ์",
   "repairDescription": "รายละเอียดปัญหา",
   "repairDescriptionHint": "กรุณาอธิบายปัญหาที่พบ",
   "repairDescriptionRequired": "กรุณากรอกรายละเอียดปัญหา",
@@ -243,10 +265,13 @@
   "repairPhotosHint": "สูงสุด 5 รูป ถ่ายหน้างานเท่านั้น รูปละไม่เกิน 5MB",
   "repairSubmit": "ส่งคำแจ้งซ่อม",
   "repairConfirmTitle": "ยืนยันการแจ้งซ่อม",
-  "repairConfirmMessage": "อุปกรณ์: {device}\nประเภท: {type}\nรายละเอียด: {description}",
+  "repairConfirmMessage": "อุปกรณ์: {device}\nSN: {sn}\nประเภท: {type}\nรายละเอียด: {description}",
   "@repairConfirmMessage": {
     "placeholders": {
       "device": {
+        "type": "String"
+      },
+      "sn": {
         "type": "String"
       },
       "type": {
@@ -346,6 +371,11 @@
   "channelLinePay": "LINE Pay",
   "channelAlipay": "Alipay",
   "channelWechatPay": "WeChat Pay",
+  "channelTruemoney": "TrueMoney",
+  "channelPromptPay": "PromptPay",
+  "channelFpsHkd": "FPS (HKD)",
+  "channelFpsCny": "FPS (CNY)",
+  "channelCard": "บัตรธนาคาร",
   "checkoutConfirmPay": "ยืนยันการชำระเงิน",
   "checkoutSuccess": "ชำระเงินสำเร็จ",
   "checkoutFailed": "ชำระเงินไม่สำเร็จ",
@@ -454,7 +484,6 @@
   "workOrderSourcePartnerReport": "เจ้าของแจ้งซ่อม",
   "workOrderSourceAlarm": "อุปกรณ์แจ้งเตือน",
   "workOrderSourceManual": "สร้างโดยเจ้าหน้าที่",
-  "workOrderCall": "โทรออก",
   "repairCancelNotAllowed": "งานซ่อมเข้าสู่การดำเนินการแล้ว",
   "repairPhotoCount": "เพิ่มแล้ว {count}/5 รูป",
   "@repairPhotoCount": {

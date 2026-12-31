@@ -91,8 +91,9 @@ class _DeviceDetailView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final device = detail.device;
     final isThai = Localizations.localeOf(context).languageCode != 'zh';
-    final isAgent =
-        (context.read<AuthCubit>().state.profile?.type.name ?? '') == 'agent';
+    final profile = context.read<AuthCubit>().state.profile;
+    final isOwner = profile?.isOwner ?? false;
+    final isAgent = profile?.type.name == 'agent';
     final active = detail.workOrders
         .where((wo) => wo.status == 'pending' || wo.status == 'processing')
         .toList(growable: false);
@@ -176,23 +177,36 @@ class _DeviceDetailView extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        AppSectionCard(
-          title: l10n.deviceActiveWorkOrders,
-          child: active.isEmpty
-              ? Text(
-                  l10n.noWorkOrders,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
+        if (detail.alarms.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.lg),
+          AppSectionCard(
+            title: l10n.deviceActiveAlarms('${detail.alarms.length}'),
+            child: Column(
+              children: detail.alarms
+                  .map((alarm) => _AlarmRow(alarm: alarm))
+                  .toList(growable: false),
+            ),
+          ),
+        ],
+        if (isOwner) ...[
+          const SizedBox(height: AppSpacing.lg),
+          AppSectionCard(
+            title: l10n.deviceActiveWorkOrders,
+            child: active.isEmpty
+                ? Text(
+                    l10n.noWorkOrders,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  )
+                : Column(
+                    children: active
+                        .map((wo) => _WorkOrderRow(workOrder: wo))
+                        .toList(growable: false),
                   ),
-                )
-              : Column(
-                  children: active
-                      .map((wo) => _WorkOrderRow(workOrder: wo))
-                      .toList(growable: false),
-                ),
-        ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         AppSectionCard(
           title: l10n.deviceRecentOrders('$_recentOrdersLimit'),
@@ -233,23 +247,25 @@ class _DeviceDetailView extends StatelessWidget {
                       .toList(growable: false),
                 ),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        AppSectionCard(
-          title: l10n.deviceHistoryWorkOrders('$_historyWorkOrdersLimit'),
-          child: history.isEmpty
-              ? Text(
-                  l10n.noWorkOrders,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
+        if (isOwner) ...[
+          const SizedBox(height: AppSpacing.lg),
+          AppSectionCard(
+            title: l10n.deviceHistoryWorkOrders('$_historyWorkOrdersLimit'),
+            child: history.isEmpty
+                ? Text(
+                    l10n.noWorkOrders,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  )
+                : Column(
+                    children: history
+                        .map((wo) => _WorkOrderRow(workOrder: wo))
+                        .toList(growable: false),
                   ),
-                )
-              : Column(
-                  children: history
-                      .map((wo) => _WorkOrderRow(workOrder: wo))
-                      .toList(growable: false),
-                ),
-        ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.xl),
       ],
     );
@@ -273,6 +289,44 @@ class _DeviceDetailView extends StatelessWidget {
     if (!context.mounted) return;
     // 提交成功后进入工单详情，返回设备详情时刷新页内数据
     await context.read<DeviceDetailCubit>().refresh(device.id);
+  }
+}
+
+class _AlarmRow extends StatelessWidget {
+  const _AlarmRow({required this.alarm});
+
+  final PartnerDeviceAlarmDto alarm;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            problemTypeLabel(l10n, alarm.type),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+          if (alarm.message.trim().isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              alarm.message,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+          const SizedBox(height: 2),
+          Text(
+            formatBangkokDateTimeString(alarm.createdAt),
+            style: const TextStyle(fontSize: 11, color: AppColors.textTertiary),
+          ),
+        ],
+      ),
+    );
   }
 }
 

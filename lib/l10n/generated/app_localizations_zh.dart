@@ -15,6 +15,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home => '首页';
 
   @override
+  String get homeExitHint => '再按一次返回桌面';
+
+  @override
   String get devices => '设备';
 
   @override
@@ -399,12 +402,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get withdrawCurrentAmount => '本次申请金额';
 
   @override
-  String get withdrawConfirmTitle => '确认提现';
-
-  @override
-  String withdrawConfirmMessage(String amount) {
+  String withdrawConfirmTitle(String amount) {
     return '确认申请提现 $amount？';
   }
+
+  @override
+  String get withdrawConfirmNote => '提交后进入待审批流程，审批结果可在提现记录中查看。';
 
   @override
   String get withdrawSubmit => '确认申请';
@@ -572,6 +575,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repairProblemOther => '其他';
 
   @override
+  String deviceActiveAlarms(String count) {
+    return '未处理告警（最近 $count 条）';
+  }
+
+  @override
+  String get problemOffline => '设备离线';
+
+  @override
+  String get problemFlowMeterFault => '流量计故障';
+
+  @override
+  String get problemLowWaterLevel => '长时间水位过低';
+
+  @override
+  String get problemBoardOffline => '水机板断连';
+
+  @override
+  String get problemTdsExceeds => '纯水口TDS过高';
+
+  @override
+  String get problemTdsMineralExceeds => '矿化水口TDS过高';
+
+  @override
+  String get problemWaterLevelAbnormal => '水位异常';
+
+  @override
+  String get problemWaterMeterReadFailure => '水表读取失败';
+
+  @override
+  String get problemElectricityMeterReadFailure => '电表读取失败';
+
+  @override
+  String get problemIccardSyncFailure => 'IC卡余额同步失败';
+
+  @override
+  String get problemFilterExpiring => '滤芯即将到期';
+
+  @override
+  String get problemDeviceInstallation => '设备安装';
+
+  @override
+  String get problemDeviceTransfer => '设备转移';
+
+  @override
   String get repairDescription => '问题描述';
 
   @override
@@ -596,8 +643,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get repairConfirmTitle => '确认提交报修';
 
   @override
-  String repairConfirmMessage(String device, String type, String description) {
-    return '设备：$device\n类型：$type\n描述：$description';
+  String repairConfirmMessage(
+    String device,
+    String sn,
+    String type,
+    String description,
+  ) {
+    return '设备：$device\nSN：$sn\n类型：$type\n描述：$description';
   }
 
   @override
@@ -828,6 +880,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get channelWechatPay => '微信支付';
+
+  @override
+  String get channelTruemoney => 'TrueMoney';
+
+  @override
+  String get channelPromptPay => 'PromptPay';
+
+  @override
+  String get channelFpsHkd => '转数快（港币）';
+
+  @override
+  String get channelFpsCny => '转数快（人民币）';
+
+  @override
+  String get channelCard => '银行卡';
 
   @override
   String get checkoutConfirmPay => '确认支付';
@@ -1152,9 +1219,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get workOrderSourceManual => '人工建单';
-
-  @override
-  String get workOrderCall => '拨打电话';
 
   @override
   String get repairCancelNotAllowed => '工单已进入处理';
@@ -1208,6 +1272,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get home => '首页';
 
   @override
+  String get homeExitHint => '再按一次返回桌面';
+
+  @override
   String get devices => '设备';
 
   @override
@@ -1592,12 +1659,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get withdrawCurrentAmount => '本次申请金额';
 
   @override
-  String get withdrawConfirmTitle => '确认提现';
-
-  @override
-  String withdrawConfirmMessage(String amount) {
+  String withdrawConfirmTitle(String amount) {
     return '确认申请提现 $amount？';
   }
+
+  @override
+  String get withdrawConfirmNote => '提交后进入待审批流程，审批结果可在提现记录中查看。';
 
   @override
   String get withdrawSubmit => '确认申请';
@@ -1765,6 +1832,50 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get repairProblemOther => '其他';
 
   @override
+  String deviceActiveAlarms(String count) {
+    return '未处理告警（最近 $count 条）';
+  }
+
+  @override
+  String get problemOffline => '设备离线';
+
+  @override
+  String get problemFlowMeterFault => '流量计故障';
+
+  @override
+  String get problemLowWaterLevel => '长时间水位过低';
+
+  @override
+  String get problemBoardOffline => '水机板断连';
+
+  @override
+  String get problemTdsExceeds => '纯水口TDS过高';
+
+  @override
+  String get problemTdsMineralExceeds => '矿化水口TDS过高';
+
+  @override
+  String get problemWaterLevelAbnormal => '水位异常';
+
+  @override
+  String get problemWaterMeterReadFailure => '水表读取失败';
+
+  @override
+  String get problemElectricityMeterReadFailure => '电表读取失败';
+
+  @override
+  String get problemIccardSyncFailure => 'IC卡余额同步失败';
+
+  @override
+  String get problemFilterExpiring => '滤芯即将到期';
+
+  @override
+  String get problemDeviceInstallation => '设备安装';
+
+  @override
+  String get problemDeviceTransfer => '设备转移';
+
+  @override
   String get repairDescription => '问题描述';
 
   @override
@@ -1789,8 +1900,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get repairConfirmTitle => '确认提交报修';
 
   @override
-  String repairConfirmMessage(String device, String type, String description) {
-    return '设备：$device\n类型：$type\n描述：$description';
+  String repairConfirmMessage(
+    String device,
+    String sn,
+    String type,
+    String description,
+  ) {
+    return '设备：$device\nSN：$sn\n类型：$type\n描述：$description';
   }
 
   @override
@@ -2021,6 +2137,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get channelWechatPay => '微信支付';
+
+  @override
+  String get channelTruemoney => 'TrueMoney';
+
+  @override
+  String get channelPromptPay => 'PromptPay';
+
+  @override
+  String get channelFpsHkd => '转数快（港币）';
+
+  @override
+  String get channelFpsCny => '转数快（人民币）';
+
+  @override
+  String get channelCard => '银行卡';
 
   @override
   String get checkoutConfirmPay => '确认支付';
@@ -2345,9 +2476,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get workOrderSourceManual => '人工建单';
-
-  @override
-  String get workOrderCall => '拨打电话';
 
   @override
   String get repairCancelNotAllowed => '工单已进入处理';

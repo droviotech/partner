@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:partner/core/widgets/widgets.dart';
 import 'package:partner/features/device/presentation/device_list_page.dart';
 import 'package:partner/features/home/presentation/home_page.dart';
 import 'package:partner/features/messages/application/unread_count_cubit.dart';
@@ -100,50 +101,54 @@ class _AppShellState extends State<AppShell> {
 
   Widget _buildShell(BuildContext context, int unread) {
     final l10n = AppLocalizations.of(context);
-    return AppTabScope(
-      currentIndex: _index,
-      selectTab: _selectTab,
-      child: Scaffold(
-        body: IndexedStack(
-          index: _index,
-          children: [
-            for (var i = 0; i < 4; i++)
-              _visited.contains(i) ? _pageOf(i) : const SizedBox.shrink(),
-          ],
-        ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: _selectTab,
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.home_outlined),
-              selectedIcon: const Icon(Icons.home),
-              label: l10n.home,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.devices_outlined),
-              selectedIcon: const Icon(Icons.devices),
-              label: l10n.devices,
-            ),
-            NavigationDestination(
-              icon: Badge(
-                isLabelVisible: unread > 0,
-                label: Text('$unread'),
-                child: const Icon(Icons.notifications_none_outlined),
+    return AppDoubleBackGuard(
+      enabled: _index == 0,
+      hint: l10n.homeExitHint,
+      child: AppTabScope(
+        currentIndex: _index,
+        selectTab: _selectTab,
+        child: Scaffold(
+          body: IndexedStack(
+            index: _index,
+            children: [
+              for (var i = 0; i < 4; i++)
+                _visited.contains(i) ? _pageOf(i) : const SizedBox.shrink(),
+            ],
+          ),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _index,
+            onDestinationSelected: _selectTab,
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.home_outlined),
+                selectedIcon: const Icon(Icons.home),
+                label: l10n.home,
               ),
-              selectedIcon: Badge(
-                isLabelVisible: unread > 0,
-                label: Text('$unread'),
-                child: const Icon(Icons.notifications_outlined),
+              NavigationDestination(
+                icon: const Icon(Icons.devices_outlined),
+                selectedIcon: const Icon(Icons.devices),
+                label: l10n.devices,
               ),
-              label: l10n.messages,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.person_outline),
-              selectedIcon: const Icon(Icons.person),
-              label: l10n.me,
-            ),
-          ],
+              NavigationDestination(
+                icon: Badge(
+                  isLabelVisible: unread > 0,
+                  label: Text('$unread'),
+                  child: const Icon(Icons.notifications_none_outlined),
+                ),
+                selectedIcon: Badge(
+                  isLabelVisible: unread > 0,
+                  label: Text('$unread'),
+                  child: const Icon(Icons.notifications_outlined),
+                ),
+                label: l10n.messages,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.person_outline),
+                selectedIcon: const Icon(Icons.person),
+                label: l10n.me,
+              ),
+            ],
+          ),
         ),
       ),
     );
